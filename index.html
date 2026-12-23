@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#185adb">
+<title>Keuangan & Stok Offline</title>
+<style>
+  :root{
+    --blue:#185adb; --bg:#f4f6fb; --card:#fff; --text:#111827; --muted:#6b7280;
+    --green:#16a34a; --red:#ef4444; --amber:#f59e0b; --border:#e5e7eb;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:92px;
+  }
+  .shell{max-width:480px; margin:0 auto; min-height:100vh; background:var(--bg); position:relative; overflow-x:hidden;}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(160deg,#1d63ed 0%,#185adb 55%,#1247b8 100%);
+    color:#fff; padding:18px 18px 76px; border-radius:0 0 28px 28px; position:relative;
+  }
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;}
+  .greet{font-size:18px; font-weight:800; display:flex; align-items:center; gap:6px;}
+  .edit-nick{background:rgba(255,255,255,.2); border:none; color:#fff; width:24px; height:24px; border-radius:50%; cursor:pointer; font-size:12px;}
+  .offline-badge{
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25);
+    color:#e0ecff; padding:6px 10px; border-radius:999px;
+    font-size:11px; font-weight:700; display:flex; align-items:center; gap:5px;
+  }
+
+  .month-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .month-pill{
+    background:#8ec5ff; color:#0c357d; font-weight:700; font-size:12px;
+    padding:7px 14px; border-radius:999px; border:none; cursor:pointer;
+  }
+  .month-label{font-size:12px; color:rgba(255,255,255,.85); font-weight:600;}
+
+  .bal-label{font-size:11px; letter-spacing:.05em; color:rgba(255,255,255,.82); display:flex; align-items:center; gap:6px;}
+  .badge-pos{color:#6ee7b7; font-weight:700; font-size:10px;}
+  .badge-neg{color:#fca5a5; font-weight:700; font-size:10px;}
+  .eye-btn{background:none; border:none; color:rgba(255,255,255,.88); cursor:pointer; padding:0; font-size:14px;}
+  .bal-main{font-size:30px; font-weight:800; margin:6px 0 4px; letter-spacing:-.5px;}
+  .bal-sub{font-size:11px; color:rgba(255,255,255,.75);}
+
+  .hero-cards{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
+  .hero-mini{
+    background:rgba(0,0,0,.18); border-radius:14px; padding:11px 12px;
+    display:flex; align-items:center; gap:9px;
+  }
+  .arrow-circle{width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; flex-shrink:0;}
+  .arrow-green{background:#10b981; color:#fff;}
+  .arrow-orange{background:#f97316; color:#fff;}
+  .mini-label{font-size:10px; color:rgba(255,255,255,.78);}
+  .mini-val{font-size:13px; font-weight:800; color:#fff;}
+
+  /* QUICK ACTIONS */
+  .quick-card{
+    background:#fff; border-radius:20px; margin:-48px 14px 14px; padding:14px 8px;
+    box-shadow:0 10px 25px rgba(15,23,42,.08); display:grid; grid-template-columns:repeat(5,1fr);
+    gap:4px; position:relative; z-index:2;
+  }
+  .qa{background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; padding:4px 2px; font-family:inherit;}
+  .qa-icon{
+    width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-size:18px;
+    background:#eff6ff; color:var(--blue); border:2px solid #dbeafe;
+  }
+  .qa.dark .qa-icon{background:var(--blue); color:#fff; border-color:var(--blue);}
+  .qa span{font-size:10.5px; font-weight:600; color:#334155; text-align:center; line-height:1.2;}
+
+  /* BANNER */
+  .banner{
+    margin:0 14px 14px; padding:14px; border-radius:18px;
+    background:linear-gradient(135deg,#ffffff 0%,#e8f1ff 100%);
+    border:1px solid #dbeafe; box-shadow:0 4px 12px rgba(24,90,219,.06);
+    display:flex; gap:12px; align-items:flex-start; position:relative;
+  }
+  .banner-icon{font-size:28px; line-height:1;}
+  .banner-title{font-size:13px; font-weight:800; color:#0f172a; margin:0 0 3px;}
+  .banner-sub{font-size:11.5px; color:var(--muted); margin:0;}
+  .banner-link{font-size:12px; font-weight:700; color:var(--blue); background:none; border:none; padding:0; cursor:pointer; margin-top:8px; display:inline-block;}
+  .banner-close{position:absolute; right:10px; top:8px; background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;}
+
+  /* SECTIONS */
+  .section{
+    background:#fff; margin:0 14px 14px; border-radius:20px; padding:16px;
+    box-shadow:0 4px 14px rgba(15,23,42,.04);
+  }
+  .sec-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .sec-title{font-size:17px; font-weight:800; margin:0;}
+  .sec-date{font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em; margin:6px 0 10px;}
+
+  /* PROFIT SUMMARY */
+  .profit-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
+  .p-box{padding:12px; border-radius:14px; border:1px solid var(--border); background:#fafcff;}
+  .p-box.highlight{background:#ecfdf5; border-color:#a7f3d0;}
+  .p-label{font-size:11px; color:var(--muted); margin-bottom:4px;}
+  .p-val{font-size:16px; font-weight:800; color:var(--text);}
+  .p-val.green{color:var(--green);}
+  .p-val.blue{color:var(--blue);}
+
+  /* STOCK ITEM CARD */
+  .stock-card{
+    border:1px solid var(--border); border-radius:14px; padding:12px;
+    display:flex; flex-direction:column; gap:8px; margin-bottom:10px; background:#fff;
+  }
+  .stock-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .stock-name{font-weight:800; font-size:14px;}
+  .stock-badge{background:#eff6ff; color:var(--blue); font-weight:700; font-size:11px; padding:3px 8px; border-radius:999px; white-space:nowrap;}
+  .stock-badge.low{background:#fef2f2; color:var(--red);}
+  .stock-prices{display:flex; gap:12px; font-size:11.5px; color:var(--muted); flex-wrap:wrap; margin-top:4px;}
+  .stock-prices b{color:var(--text);}
+  .stock-profit{font-size:12px; font-weight:700; color:var(--green);}
+  .stock-actions{display:flex; gap:8px; margin-top:2px;}
+  .btn-sell{
+    flex:1; background:var(--blue); color:#fff; border:none; border-radius:9px;
+    padding:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:inherit;
+  }
+  .btn-sell:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-icon{
+    background:#f8fafc; border:1px solid var(--border); border-radius:9px;
+    padding:8px 10px; cursor:pointer; font-size:12px; color:#475569;
+  }
+
+  /* TRANSACTIONS */
+  .tx-item{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px; border:1px solid var(--border); border-radius:14px; margin-bottom:8px;
+  }
+  .tx-left{display:flex; align-items:center; gap:10px; min-width:0;}
+  .tx-icon{width:38px; height:38px; border-radius:50%; background:#f1f5f9; display:grid; place-items:center; font-size:18px; flex-shrink:0;}
+  .tx-type{font-size:13px; font-weight:800;}
+  .tx-meta{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tx-right{text-align:right; flex-shrink:0;}
+  .tx-amt{font-size:14px; font-weight:800; white-space:nowrap;}
+  .tx-amt.in{color:var(--green);}
+  .tx-amt.out{color:var(--red);}
+  .tx-profit{font-size:10px; color:var(--green); font-weight:700;}
+  .del-btn{background:none; border:none; color:#94a3b8; cursor:pointer; font-size:13px; margin-left:6px;}
+
+  .empty{text-align:center; color:var(--muted); font-size:13px; padding:18px 8px; margin:0;}
+
+  /* BOTTOM NAV */
+  .bottom-nav{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; background:#fff; border-top:1px solid var(--border);
+    display:grid; grid-template-columns:1fr 1fr 72px 1fr 1fr; align-items:center;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom)); z-index:30;
+  }
+  .nav-btn{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10.5px; color:#64748b; font-weight:600; cursor:pointer; padding:6px 2px; font-family:inherit;
+  }
+  .nav-btn.active{color:var(--blue);}
+  .nav-ico{font-size:19px; line-height:1;}
+  .fab{
+    width:54px; height:54px; border-radius:50%; background:var(--amber);
+    color:#fff; border:none; font-size:28px; font-weight:700; cursor:pointer;
+    box-shadow:0 6px 16px rgba(245,158,11,.45); display:grid; place-items:center;
+    margin:-22px auto 0; line-height:1;
+  }
+
+  /* VIEWS */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* MODAL / SHEET */
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:50;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .overlay.open{display:flex;}
+  .sheet{
+    width:100%; max-width:480px; background:#fff; border-radius:22px 22px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    max-height:90vh; overflow-y:auto;
+  }
+  .sheet-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .sheet-title{font-size:16px; font-weight:800; margin:0;}
+  .close-x{background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:15px;}
+  form{display:flex; flex-direction:column; gap:10px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  label{font-size:11.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:3px;}
+  input, select{
+    width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:11px;
+    font-size:14px; font-family:inherit; background:#fff; color:var(--text);
+  }
+  input:focus, select:focus{outline:2px solid var(--blue); outline-offset:-1px;}
+  .submit-btn{
+    padding:13px; border:none; border-radius:12px; background:var(--blue); color:#fff;
+    font-weight:800; font-size:14px; cursor:pointer; margin-top:4px; font-family:inherit;
+  }
+  .menu-choice{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+  .choice-btn{
+    padding:16px 10px; border-radius:14px; border:1px solid var(--border); background:#f8fafc;
+    display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; font-family:inherit;
+  }
+  .choice-btn .ci{font-size:26px;}
+  .choice-btn .ct{font-size:13px; font-weight:800; color:var(--text);}
+  .choice-btn .cs{font-size:11px; color:var(--muted); text-align:center;}
+  .backup-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .btn-sec{
+    padding:11px; border-radius:11px; border:1px solid var(--border); background:#f8fafc;
+    font-weight:700; font-size:13px; cursor:pointer; font-family:inherit;
+  }
+  .link-danger{background:none; border:none; color:var(--red); font-size:12px; font-weight:700; cursor:pointer; text-decoration:underline; display:block; margin:14px auto 0;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="topbar">
+      <div class="greet">
+        <span>👋 Hi, <span id="nickName">Jecfl</span>!</span>
+        <button class="edit-nick" id="editNick" title="Ubah nama">✎</button>
+      </div>
+      <div class="offline-badge">🔒 100% Offline</div>
+    </div>
+
+    <div class="month-row">
+      <select id="monthFilter" class="month-pill"></select>
+      <span class="month-label">Saldo Bulanan</span>
+    </div>
+
+    <div class="bal-label">
+      SALDO TERSISA <span id="posBadge" class="badge-pos">POSITIVE</span>
+      <button class="eye-btn" id="toggleEye" title="Sembunyikan/tampilkan">👁</button>
+    </div>
+    <div class="bal-main" id="mainBalance">Rp +0</div>
+    <div class="bal-sub" id="subBalance">Tersimpan lokal di perangkat ini</div>
+
+    <div class="hero-cards">
+      <div class="hero-mini">
+        <div class="arrow-circle arrow-green">↓</div>
+        <div>
+          <div class="mini-label">Pengeluaran</div>
+          <div class="mini-val" id="heroExpense">Rp 0</div>
+        </div>
+      </div>
+      <div class="hero-mini">
+        <div class="arrow-circle arrow-orange">↑</div>
+        <div>
+          <div class="mini-label">Pemasukan</div>
+          <div class="mini-val" id="heroIncome">Rp 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-card">
+    <button class="qa dark" onclick="switchTab('stock')">
+      <div class="qa-icon">📦</div>
+      <span>Stok Barang</span>
+    </button>
+    <button class="qa" onclick="switchTab('profit')">
+      <div class="qa-icon">📈</div>
+      <span>Keuntungan</span>
+    </button>
+    <button class="qa" onclick="openTxSheet()">
+      <div class="qa-icon">📝</div>
+      <span>Catat Manual</span>
+    </button>
+    <button class="qa" onclick="openSheet('sheetBackup')">
+      <div class="qa-icon">📤</div>
+      <span>Backup</span>
+    </button>
+    <button class="qa" onclick="openAddStock()">
+      <div class="qa-icon">➕</div>
+      <span>Tambah Barang</span>
+    </button>
+  </div>
+
+  <!-- BANNER -->
+  <div class="banner" id="recapBanner">
+    <div class="banner-icon">📊</div>
+    <div>
+      <p class="banner-title">Ringkasan Stok & Keuntungan</p>
+      <p class="banner-sub" id="bannerSub">Pantau modal, harga jual, dan profit barang Anda.</p>
+      <button class="banner-link" onclick="switchTab('profit')">Lihat Sekarang →</button>
+    </div>
+    <button class="banner-close" onclick="document.getElementById('recapBanner').style.display='none'">✕</button>
+  </div>
+
+  <!-- VIEW: HOME -->
+  <div id="view-home" class="view active">
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">Keuntungan & Stok</h3>
+        <button class="banner-link" onclick="switchTab('profit')">Detail →</button>
+      </div>
+      <div class="profit-grid">
+        <div class="p-box highlight">
+          <div class="p-label">Untung Terealisasi</div>
+          <div class="p-val green" id="homeRealized">Rp 0</div>
+        </div>
+        <div class="p-box">
+          <div class="p-label">Potensi Untung Stok</div>
+          <div class="p-val blue" id="homePotential">Rp 0</div>
+        </div>
+      </div>
+      <div id="homeStockPreview"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">Transaksi Terbaru</h3>
+        <button class="banner-link" onclick="switchTab('tx')">Semua →</button>
+      </div>
+      <div id="homeTxList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW: STOCK -->
+  <div id="view-stock" class="view">
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">📦 Stok Barang & Harga</h3>
+        <button class="banner-link" onclick="openAddStock()">+ Tambah</button>
+      </div>
+      <div class="profit-grid">
+        <div class="p-box">
+          <div class="p-label">Total Modal Stok</div>
+          <div class="p-val" id="stockTotalCost">Rp 0</div>
+        </div>
+        <div class="p-box highlight">
+          <div class="p-label">Potensi Untung</div>
+          <div class="p-val green" id="stockTotalPotential">Rp 0</div>
+        </div>
+      </div>
+      <div id="stockList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW: PROFIT -->
+  <div id="view-profit" class="view">
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">📈 Laporan Keuntungan</h3>
+      </div>
+      <div class="profit-grid">
+        <div class="p-box highlight">
+          <div class="p-label">Untung Terealisasi (Terjual)</div>
+          <div class="p-val green" id="profitRealized">Rp 0</div>
+        </div>
+        <div class="p-box">
+          <div class="p-label">Potensi Untung (Sisa Stok)</div>
+          <div class="p-val blue" id="profitPotential">Rp 0</div>
+        </div>
+        <div class="p-box">
+          <div class="p-label">Total Nilai Modal Stok</div>
+          <div class="p-val" id="profitStockCost">Rp 0</div>
+        </div>
+        <div class="p-box">
+          <div class="p-label">Estimasi Nilai Jual Stok</div>
+          <div class="p-val" id="profitStockSell">Rp 0</div>
+        </div>
+      </div>
+      <h4 style="font-size:13px;margin:14px 0 8px;color:#334155;">Rincian Untung per Barang (Terjual)</h4>
+      <div id="profitBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- VIEW: TRANSACTIONS -->
+  <div id="view-tx" class="view">
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">Riwayat Transaksi</h3>
+        <button class="banner-link" onclick="openTxSheet()">+ Catat</button>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+    <span class="nav-ico">🏠</span><span>Home</span>
+  </button>
+  <button class="nav-btn" data-tab="stock" onclick="switchTab('stock')">
+    <span class="nav-ico">📦</span><span>Stok</span>
+  </button>
+  <button class="fab" onclick="openSheet('sheetMenu')">+</button>
+  <button class="nav-btn" data-tab="profit" onclick="switchTab('profit')">
+    <span class="nav-ico">📈</span><span>Untung</span>
+  </button>
+  <button class="nav-btn" data-tab="tx" onclick="switchTab('tx')">
+    <span class="nav-ico">🧾</span><span>Transaksi</span>
+  </button>
+</nav>
+
+<!-- SHEETS -->
+<div class="overlay" id="sheetMenu">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">Pilih Aksi</h3>
+      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    </div>
+    <div class="menu-choice">
+      <button class="choice-btn" onclick="closeAllSheets(); openAddStock()">
+        <span class="ci">📦</span>
+        <span class="ct">Tambah Stok Barang</span>
+        <span class="cs">Nama, harga modal, harga jual & stok</span>
+      </button>
+      <button class="choice-btn" onclick="closeAllSheets(); openTxSheet()">
+        <span class="ci">🧾</span>
+        <span class="ct">Catat Transaksi</span>
+        <span class="cs">Pemasukan / pengeluaran manual</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="sheetStock">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title" id="stockSheetTitle">Tambah Stok Barang</h3>
+      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    </div>
+    <form id="stockForm">
+      <input type="hidden" id="itemId">
+      <div>
+        <label>Nama Barang</label>
+        <input type="text" id="itemName" placeholder="Contoh: Kopi Botol" required>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Harga Modal (Rp)</label>
+          <input type="number" id="itemCost" min="0" step="any" required>
+        </div>
+        <div>
+          <label>Harga Jual (Rp)</label>
+          <input type="number" id="itemSell" min="0" step="any" required>
+        </div>
+      </div>
+      <div>
+        <label>Jumlah Stok</label>
+        <input type="number" id="itemQty" min="0" step="1" value="1" required>
+      </div>
+      <button type="submit" class="submit-btn">Simpan Barang</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="sheetSell">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">Jual Barang</h3>
+      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    </div>
+    <p id="sellInfo" style="font-size:13px;color:#475569;margin:0 0 10px;line-height:1.5;"></p>
+    <form id="sellForm">
+      <input type="hidden" id="sellItemId">
+      <div>
+        <label>Jumlah Terjual</label>
+        <input type="number" id="sellQty" min="1" step="1" value="1" required>
+      </div>
+      <div>
+        <label>Harga Jual per Unit (Rp)</label>
+        <input type="number" id="sellPriceInput" min="0" step="any" required>
+      </div>
+      <button type="submit" class="submit-btn">Catat Penjualan & Untung</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="sheetTx">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">Catat Transaksi Manual</h3>
+      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    </div>
+    <form id="txForm">
+      <div class="row2">
+        <div>
+          <label>Jenis</label>
+          <select id="txType">
+            <option value="expense">Pengeluaran</option>
+            <option value="income">Pemasukan</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah (Rp)</label>
+          <input type="number" id="txAmount" min="1" step="any" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Kategori</label>
+          <select id="txCategory"></select>
+        </div>
+        <div>
+          <label>Tanggal</label>
+          <input type="date" id="txDate" required>
+        </div>
+      </div>
+      <div>
+        <label>Catatan</label>
+        <input type="text" id="txNote" placeholder="Contoh: Penjualan / keperluan">
+      </div>
+      <div>
+        <label>Untung Bersih (opsional, untuk pemasukan)</label>
+        <input type="number" id="txProfit" step="any" placeholder="Isi jika pemasukan punya modal">
+      </div>
+      <button type="submit" class="submit-btn">Simpan Transaksi</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="sheetBackup">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 class="sheet-title">Backup & Restore Lokal</h3>
+      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:#64748b;margin:0 0 12px;line-height:1.5;">
+      File backup disimpan di perangkat Anda dan berisi seluruh transaksi serta stok barang.
+    </p>
+    <div class="backup-row">
+      <button class="btn-sec" id="exportBtn">⬇ Export JSON</button>
+      <button class="btn-sec" id="importBtn">⬆ Import JSON</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button class="link-danger" id="clearAll">Hapus Semua Data</button>
+  </div>
+</div>
+
+<script>
+const KEY_TX = 'aplikasi_keuangan_v1';
+const KEY_STOCK = 'aplikasi_keuangan_stock_v1';
+const KEY_NICK = 'aplikasi_keuangan_nick';
+const CATEGORIES = {
+  income: ['Penjualan Barang','Gaji','Bonus','Investasi','Keuntungan','Lainnya'],
+  expense: ['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Pendidikan','Lainnya']
+};
+
+const $ = id => document.getElementById(id);
+let hideBalance = false;
+let currentMonth = '';
+let transactions = loadJSON(KEY_TX, []);
+let items = loadJSON(KEY_STOCK, []);
+let nick = localStorage.getItem(KEY_NICK) || 'Jecfl';
+
+function loadJSON(k, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }catch(e){ return fallback; }
+}
+function saveAll(){
+  localStorage.setItem(KEY_TX, JSON.stringify(transactions));
+  localStorage.setItem(KEY_STOCK, JSON.stringify(items));
+  localStorage.setItem(KEY_NICK, nick);
+}
+function rupiah(n){
+  const val = Math.round(Number(n) || 0);
+  return 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+}
+function rupiahSigned(n){
+  const val = Math.round(Number(n) || 0);
+  return (val >= 0 ? 'Rp +' : 'Rp -') + Math.abs(val).toLocaleString('id-ID');
+}
+function formatMoney(n){ return hideBalance ? '••••••' : rupiah(n); }
+function formatMoneySigned(n){ return hideBalance ? 'Rp +••••••' : rupiahSigned(n); }
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function todayISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(iso){
+  return new Date(iso + 'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+}
+function monthLabel(ym){
+  return new Date(ym + '-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+}
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+
+/* TABS & SHEETS */
+function switchTab(tab){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = $('view-' + tab);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+  renderAll();
+}
+function openSheet(id){
+  closeAllSheets();
+  $(id).classList.add('open');
+}
+function closeAllSheets(){
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+}
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if(e.target === ov) closeAllSheets(); });
+});
+
+function openAddStock(){
+  $('stockSheetTitle').textContent = 'Tambah Stok Barang';
+  $('stockForm').reset();
+  $('itemId').value = '';
+  $('itemQty').value = 1;
+  openSheet('sheetStock');
+}
+function openTxSheet(){
+  $('txForm').reset();
+  $('txDate').value = todayISO();
+  updateTxCategories();
+  openSheet('sheetTx');
+}
+
+/* MONTH FILTER */
+function renderMonthFilter(){
+  const prev = currentMonth;
+  const months = [...new Set(transactions.map(t => t.date.slice(0,7)))].sort().reverse();
+  const currentYM = todayISO().slice(0,7);
+  if(!months.includes(currentYM)) months.unshift(currentYM);
+
+  $('monthFilter').innerHTML = months.map(m =>
+    `<option value="${m}">${monthLabel(m)}</option>`
+  ).join('');
+
+  currentMonth = months.includes(prev) ? prev : months[0];
+  $('monthFilter').value = currentMonth;
+}
+$('monthFilter').addEventListener('change', e => {
+  currentMonth = e.target.value;
+  renderAll();
+});
+
+/* CALCULATIONS */
+function getFilteredTx(){
+  return transactions
+    .filter(t => t.date.startsWith(currentMonth))
+    .sort((a,b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+}
+function getStockSummary(){
+  let totalCost = 0, totalPotential = 0, totalSellValue = 0;
+  items.forEach(it => {
+    const qty = Number(it.stock) || 0;
+    const cost = Number(it.cost) || 0;
+    const sell = Number(it.sell) || 0;
+    totalCost += cost * qty;
+    totalSellValue += sell * qty;
+    totalPotential += Math.max(0, sell - cost) * qty;
+  });
+  return { totalCost, totalPotential, totalSellValue };
+}
+function getRealizedProfit(){
+  let total = 0;
+  const detail = {};
+  transactions.forEach(t => {
+    const p = Number(t.profit) || 0;
+    if(p !== 0){
+      total += p;
+      const key = t.itemName || t.note || t.category || 'Lainnya';
+      detail[key] = (detail[key] || 0) + p;
+    }
+  });
+  return { total, detail };
+}
+
+/* RENDER */
+function renderAll(){
+  $('nickName').textContent = nick;
+  renderHero();
+  renderHome();
+  renderStock();
+  renderProfit();
+  renderTx();
+}
+
+function renderHero(){
+  const tx = getFilteredTx();
+  const income = tx.filter(t => t.type === 'income').reduce((s,t) => s + Number(t.amount), 0);
+  const expense = tx.filter(t => t.type === 'expense').reduce((s,t) => s + Number(t.amount), 0);
+  const balance = income - expense;
+
+  $('mainBalance').textContent = formatMoneySigned(balance);
+  $('posBadge').textContent = balance >= 0 ? 'POSITIVE' : 'NEGATIVE';
+  $('posBadge').className = balance >= 0 ? 'badge-pos' : 'badge-neg';
+  $('heroExpense').textContent = formatMoney(expense);
+  $('heroIncome').textContent = formatMoney(income);
+  $('subBalance').textContent = 'Offline · Tersimpan lokal di perangkat';
+}
+
+function renderHome(){
+  const stockSum = getStockSummary();
+  const realized = getRealizedProfit();
+  $('homeRealized').textContent = formatMoney(realized.total);
+  $('homePotential').textContent = formatMoney(stockSum.totalPotential);
+
+  const preview = items.slice(0,2);
+  $('homeStockPreview').innerHTML = preview.length
+    ? preview.map(it => stockCardHtml(it, true)).join('')
+    : '<p class="empty">Belum ada stok barang. Tekan 📦 Stok Barang untuk menambah.</p>';
+
+  const tx = transactions
+    .slice()
+    .sort((a,b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)))
+    .slice(0,3);
+
+  $('homeTxList').innerHTML = tx.length
+    ? tx.map(txItemHtml).join('')
+    : '<p class="empty">Belum ada transaksi</p>';
+
+  $('bannerSub').textContent =
+    `${items.length} barang · Modal ${formatMoney(stockSum.totalCost)} · Potensi untung ${formatMoney(stockSum.totalPotential)}`;
+}
+
+function stockCardHtml(it, compact){
+  const cost = Number(it.cost) || 0;
+  const sell = Number(it.sell) || 0;
+  const qty = Number(it.stock) || 0;
+  const unitProfit = sell - cost;
+  const totalPotential = unitProfit * qty;
+  const low = qty <= 2;
+
+  return `
+    <div class="stock-card">
+      <div class="stock-top">
+        <div>
+          <div class="stock-name">${escapeHtml(it.name)}</div>
+          <div class="stock-prices">
+            <span>Modal: <b>${formatMoney(cost)}</b></span>
+            <span>Jual: <b>${formatMoney(sell)}</b></span>
+            <span>Untung/unit: <b style="color:${unitProfit>=0?'#16a34a':'#ef4444'}">${formatMoney(unitProfit)}</b></span>
+          </div>
+        </div>
+        <span class="stock-badge ${low?'low':''}">Stok: ${qty}</span>
+      </div>
+      <div class="stock-profit">Potensi untung stok: ${formatMoney(totalPotential)}</div>
+      ${compact ? '' : `
+      <div class="stock-actions">
+        <button class="btn-sell" onclick="openSell('${it.id}')" ${qty<=0?'disabled':''}>🛒 Jual Barang</button>
+        <button class="btn-icon" onclick="editItem('${it.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteItem('${it.id}')">🗑</button>
+      </div>`}
+    </div>`;
+}
+
+function renderStock(){
+  const s = getStockSummary();
+  $('stockTotalCost').textContent = formatMoney(s.totalCost);
+  $('stockTotalPotential').textContent = formatMoney(s.totalPotential);
+
+  $('stockList').innerHTML = items.length
+    ? items.map(it => stockCardHtml(it, false)).join('')
+    : '<p class="empty">Belum ada barang. Klik "+ Tambah" untuk memasukkan stok & harga.</p>';
+}
+
+function renderProfit(){
+  const s = getStockSummary();
+  const realized = getRealizedProfit();
+
+  $('profitRealized').textContent = formatMoney(realized.total);
+  $('profitPotential').textContent = formatMoney(s.totalPotential);
+  $('profitStockCost').textContent = formatMoney(s.totalCost);
+  $('profitStockSell').textContent = formatMoney(s.totalSellValue);
+
+  const entries = Object.entries(realized.detail).sort((a,b) => b[1] - a[1]);
+  $('profitBreakdown').innerHTML = entries.length
+    ? entries.map(([name, val]) => `
+        <div class="stock-card">
+          <div class="stock-top">
+            <span class="stock-name">${escapeHtml(name)}</span>
+            <span class="stock-profit">+${formatMoney(val)}</span>
+          </div>
+        </div>
+      `).join('')
+    : '<p class="empty">Belum ada keuntungan terealisasi. Jual barang dari tab Stok.</p>';
+}
+
+function txItemHtml(t){
+  const isIncome = t.type === 'income';
+  const icon = t.itemId ? '📦' : (isIncome ? '💰' : '🛒');
+  const title = t.itemId ? 'Penjualan Barang' : (isIncome ? 'Income' : 'Expense');
+  const meta = (t.note ? escapeHtml(t.note) + ' · ' : '') + formatDate(t.date);
+  const sign = isIncome ? '+' : '-';
+  return `
+    <div class="tx-item">
+      <div class="tx-left">
+        <div class="tx-icon">${icon}</div>
+        <div style="min-width:0;">
+          <div class="tx-type">${title}</div>
+          <div class="tx-meta">${escapeHtml(t.category)} · ${meta}</div>
+        </div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amt ${isIncome?'in':'out'}">${sign}${formatMoney(t.amount)}</div>
+        ${t.profit ? `<div class="tx-profit">Untung +${formatMoney(t.profit)}</div>` : ''}
+        <button class="del-btn" onclick="deleteTx('${t.id}')" title="Hapus">✕</button>
+      </div>
+    </div>`;
+}
+
+function renderTx(){
+  const list = getFilteredTx();
+  $('txList').innerHTML = list.length
+    ? list.map(txItemHtml).join('')
+    : '<p class="empty">Belum ada transaksi di bulan ini</p>';
+}
+
+/* STOCK CRUD */
+$('stockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('itemId').value;
+  const name = $('itemName').value.trim();
+  const cost = Number($('itemCost').value);
+  const sell = Number($('itemSell').value);
+  const stock = Number($('itemQty').value);
+
+  if(!name || cost < 0 || sell < 0 || stock < 0){
+    alert('Lengkapi data barang dengan benar'); return;
+  }
+  if(id){
+    const it = items.find(x => x.id === id);
+    if(it){ it.name = name; it.cost = cost; it.sell = sell; it.stock = stock; }
+  } else {
+    items.push({ id: uid(), name, cost, sell, stock });
+  }
+  saveAll();
+  closeAllSheets();
+  renderAll();
+});
+
+function editItem(id){
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+  $('stockSheetTitle').textContent = 'Edit Stok Barang';
+  $('itemId').value = it.id;
+  $('itemName').value = it.name;
+  $('itemCost').value = it.cost;
+  $('itemSell').value = it.sell;
+  $('itemQty').value = it.stock;
+  openSheet('sheetStock');
+}
+function deleteItem(id){
+  if(!confirm('Hapus barang ini dari stok?')) return;
+  items = items.filter(x => x.id !== id);
+  saveAll();
+  renderAll();
+}
+
+/* SELL ITEM */
+function openSell(id){
+  const it = items.find(x => x.id === id);
+  if(!it || it.stock <= 0) return;
+  $('sellItemId').value = it.id;
+  $('sellQty').value = 1;
+  $('sellQty').max = it.stock;
+  $('sellPriceInput').value = it.sell;
+  const unitProfit = Number(it.sell) - Number(it.cost);
+  $('sellInfo').innerHTML = `
+    <b>${escapeHtml(it.name)}</b><br>
+    Stok: <b>${it.stock}</b> · Modal: <b>${rupiah(it.cost)}</b> · Harga jual: <b>${rupiah(it.sell)}</b><br>
+    Estimasi untung/unit: <b style="color:${unitProfit>=0?'#16a34a':'#ef4444'}">${rupiah(unitProfit)}</b>
+  `;
+  openSheet('sheetSell');
+}
+
+$('sellForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('sellItemId').value;
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+
+  const qty = Number($('sellQty').value);
+  const price = Number($('sellPriceInput').value);
+
+  if(!Number.isFinite(qty) || qty <= 0 || qty > it.stock){
+    alert(`Jumlah tidak valid. Stok tersedia: ${it.stock}`); return;
+  }
+  if(!Number.isFinite(price) || price < 0){
+    alert('Harga jual tidak valid'); return;
+  }
+
+  const revenue = qty * price;
+  const profit = (price - Number(it.cost)) * qty;
+
+  it.stock -= qty;
+  transactions.push({
+    id: uid(),
+    type: 'income',
+    amount: revenue,
+    category: 'Penjualan Barang',
+    date: todayISO(),
+    note: `${it.name} (${qty}x @ ${rupiah(price)})`,
+    itemId: it.id,
+    itemName: it.name,
+    profit
+  });
+
+  saveAll();
+  closeAllSheets();
+  renderMonthFilter();
+  renderAll();
+  alert(`Penjualan tercatat!\nPendapatan: ${rupiah(revenue)}\nKeuntungan: ${rupiah(profit)}`);
+});
+
+/* MANUAL TRANSACTION */
+function updateTxCategories(){
+  const type = $('txType').value;
+  const prev = $('txCategory').value;
+  const opts = CATEGORIES[type];
+  $('txCategory').innerHTML = opts.map(c => `<option>${c}</option>`).join('');
+  if(opts.includes(prev)) $('txCategory').value = prev;
+}
+$('txType').addEventListener('change', updateTxCategories);
+
+$('txForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = $('txType').value;
+  const amount = Number($('txAmount').value);
+  const date = $('txDate').value;
+  if(!Number.isFinite(amount) || amount <= 0){ alert('Jumlah harus lebih dari 0'); return; }
+  if(!date){ alert('Tanggal wajib diisi'); return; }
+
+  let profit = Number($('txProfit').value) || 0;
+  if(type === 'expense') profit = 0;
+
+  transactions.push({
+    id: uid(),
+    type,
+    amount,
+    category: $('txCategory').value,
+    date,
+    note: $('txNote').value.trim(),
+    profit
+  });
+
+  saveAll();
+  closeAllSheets();
+  $('txForm').reset();
+  $('txDate').value = todayISO();
+  updateTxCategories();
+  renderMonthFilter();
+  renderAll();
+});
+
+function deleteTx(id){
+  if(!confirm('Hapus transaksi ini?')) return;
+  transactions = transactions.filter(t => String(t.id) !== String(id));
+  saveAll();
+  renderMonthFilter();
+  renderAll();
+}
+
+/* NICKNAME & EYE */
+$('editNick').addEventListener('click', () => {
+  const val = prompt('Masukkan nama panggilan:', nick);
+  if(val && val.trim()){
+    nick = val.trim().slice(0,18);
+    localStorage.setItem(KEY_NICK, nick);
+    $('nickName').textContent = nick;
+  }
+});
+$('toggleEye').addEventListener('click', () => {
+  hideBalance = !hideBalance;
+  renderAll();
+});
+
+/* BACKUP / IMPORT */
+$('exportBtn').addEventListener('click', () => {
+  const payload = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    transactions,
+    items
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `keuangan-offline-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      let txArr, itemArr;
+      if(Array.isArray(parsed)){
+        txArr = parsed;
+        itemArr = items;
+      } else {
+        txArr = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+        itemArr = Array.isArray(parsed.items) ? parsed.items : [];
+      }
+
+      const validTx = txArr.every(t =>
+        t && typeof t.amount === 'number' && t.amount > 0 &&
+        typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date) &&
+        (t.type === 'income' || t.type === 'expense')
+      );
+      if(!validTx) throw new Error('Format transaksi tidak valid');
+
+      const validItems = itemArr.every(it =>
+        it && typeof it.name === 'string' &&
+        typeof it.cost === 'number' && typeof it.sell === 'number' &&
+        typeof it.stock === 'number'
+      );
+      if(!validItems) throw new Error('Format stok barang tidak valid');
+
+      if((transactions.length || items.length) &&
+         !confirm(`Ganti data sekarang (${transactions.length} transaksi, ${items.length} barang) dengan file backup (${txArr.length} transaksi, ${itemArr.length} barang)?`)){
+        e.target.value = ''; return;
+      }
+
+      transactions = txArr.map(t => ({
+        id: t.id || uid(),
+        type: t.type,
+        amount: t.amount,
+        category: t.category || 'Lainnya',
+        date: t.date,
+        note: t.note || '',
+        itemId: t.itemId || null,
+        itemName: t.itemName || '',
+        profit: Number(t.profit) || 0
+      }));
+
+      items = itemArr.map(it => ({
+        id: it.id || uid(),
+        name: it.name,
+        cost: it.cost,
+        sell: it.sell,
+        stock: it.stock
+      }));
+
+      saveAll();
+      renderMonthFilter();
+      renderAll();
+      closeAllSheets();
+      alert(`Berhasil import ${transactions.length} transaksi dan ${items.length} barang`);
+    }catch(err){
+      alert('Gagal import: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+
+$('clearAll').addEventListener('click', () => {
+  if(!transactions.length && !items.length) return;
+  if(!confirm('Hapus SEMUA transaksi dan stok barang?')) return;
+  transactions = [];
+  items = [];
+  saveAll();
+  renderMonthFilter();
+  renderAll();
+  closeAllSheets();
+});
+
+/* INIT */
+$('txDate').value = todayISO();
+$('itemQty').value = 1;
+updateTxCategories();
+renderMonthFilter();
+renderAll();
+</script>
+</body>
+</html>
