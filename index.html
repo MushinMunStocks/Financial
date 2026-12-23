@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#185adb">
 <title>Keuangan & Stok Offline</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <style>
   :root{
-    --blue:#185adb; --bg:#f4f6fb; --card:#fff; --text:#111827; --muted:#6b7280;
-    --green:#16a34a; --red:#ef4444; --amber:#f59e0b; --border:#e5e7eb;
+    --blue:#185adb; --blue-soft:#eff6ff; --bg:#f4f6fb; --card:#fff;
+    --text:#0f172a; --muted:#64748b; --green:#16a34a; --red:#ef4444;
+    --amber:#f59e0b; --border:#e5e7eb;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{
@@ -16,6 +19,7 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding-bottom:92px;
   }
+  body.no-scroll{overflow:hidden;}
   .shell{max-width:480px; margin:0 auto; min-height:100vh; background:var(--bg); position:relative; overflow-x:hidden;}
 
   /* HERO */
@@ -25,32 +29,28 @@
   }
   .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;}
   .greet{font-size:18px; font-weight:800; display:flex; align-items:center; gap:6px;}
-  .edit-nick{background:rgba(255,255,255,.2); border:none; color:#fff; width:24px; height:24px; border-radius:50%; cursor:pointer; font-size:12px;}
+  .edit-nick{background:rgba(255,255,255,.22); border:none; color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:12px; display:grid; place-items:center;}
   .offline-badge{
     background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25);
     color:#e0ecff; padding:6px 10px; border-radius:999px;
     font-size:11px; font-weight:700; display:flex; align-items:center; gap:5px;
   }
-
   .month-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
   .month-pill{
-    background:#8ec5ff; color:#0c357d; font-weight:700; font-size:12px;
-    padding:7px 14px; border-radius:999px; border:none; cursor:pointer;
+    background:#8ec5ff; color:#0c357d; font-weight:800; font-size:12.5px;
+    padding:9px 14px; border-radius:999px; border:none; cursor:pointer;
+    flex:1; max-width:230px; font-family:inherit;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
   }
   .month-label{font-size:12px; color:rgba(255,255,255,.85); font-weight:600;}
-
   .bal-label{font-size:11px; letter-spacing:.05em; color:rgba(255,255,255,.82); display:flex; align-items:center; gap:6px;}
   .badge-pos{color:#6ee7b7; font-weight:700; font-size:10px;}
   .badge-neg{color:#fca5a5; font-weight:700; font-size:10px;}
   .eye-btn{background:none; border:none; color:rgba(255,255,255,.88); cursor:pointer; padding:0; font-size:14px;}
   .bal-main{font-size:30px; font-weight:800; margin:6px 0 4px; letter-spacing:-.5px;}
   .bal-sub{font-size:11px; color:rgba(255,255,255,.75);}
-
   .hero-cards{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
-  .hero-mini{
-    background:rgba(0,0,0,.18); border-radius:14px; padding:11px 12px;
-    display:flex; align-items:center; gap:9px;
-  }
+  .hero-mini{background:rgba(0,0,0,.18); border-radius:14px; padding:11px 12px; display:flex; align-items:center; gap:9px;}
   .arrow-circle{width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; flex-shrink:0;}
   .arrow-green{background:#10b981; color:#fff;}
   .arrow-orange{background:#f97316; color:#fff;}
@@ -91,9 +91,6 @@
   }
   .sec-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
   .sec-title{font-size:17px; font-weight:800; margin:0;}
-  .sec-date{font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em; margin:6px 0 10px;}
-
-  /* PROFIT SUMMARY */
   .profit-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
   .p-box{padding:12px; border-radius:14px; border:1px solid var(--border); background:#fafcff;}
   .p-box.highlight{background:#ecfdf5; border-color:#a7f3d0;}
@@ -102,7 +99,7 @@
   .p-val.green{color:var(--green);}
   .p-val.blue{color:var(--blue);}
 
-  /* STOCK ITEM CARD */
+  /* STOCK CARD */
   .stock-card{
     border:1px solid var(--border); border-radius:14px; padding:12px;
     display:flex; flex-direction:column; gap:8px; margin-bottom:10px; background:#fff;
@@ -140,7 +137,6 @@
   .tx-amt.out{color:var(--red);}
   .tx-profit{font-size:10px; color:var(--green); font-weight:700;}
   .del-btn{background:none; border:none; color:#94a3b8; cursor:pointer; font-size:13px; margin-left:6px;}
-
   .empty{text-align:center; color:var(--muted); font-size:13px; padding:18px 8px; margin:0;}
 
   /* BOTTOM NAV */
@@ -162,51 +158,185 @@
     box-shadow:0 6px 16px rgba(245,158,11,.45); display:grid; place-items:center;
     margin:-22px auto 0; line-height:1;
   }
-
-  /* VIEWS */
   .view{display:none;}
   .view.active{display:block;}
 
-  /* MODAL / SHEET */
+  /* SHEETS */
   .overlay{
-    position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:50;
+    position:fixed; inset:0; background:rgba(15,23,42,.56); z-index:50;
     display:none; align-items:flex-end; justify-content:center;
+    backdrop-filter:blur(3px);
   }
-  .overlay.open{display:flex;}
+  .overlay.open{display:flex; animation:fadeIn .18s ease-out;}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
   .sheet{
-    width:100%; max-width:480px; background:#fff; border-radius:22px 22px 0 0;
-    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
-    max-height:90vh; overflow-y:auto;
+    width:100%; max-width:480px; background:#fff;
+    border-radius:28px 28px 0 0;
+    padding:10px 20px calc(24px + env(safe-area-inset-bottom));
+    max-height:92vh; overflow-y:auto;
+    animation:slideUp .26s cubic-bezier(.22,1,.36,1);
   }
-  .sheet-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
-  .sheet-title{font-size:16px; font-weight:800; margin:0;}
-  .close-x{background:#f1f5f9; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:15px;}
-  form{display:flex; flex-direction:column; gap:10px;}
-  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  label{font-size:11.5px; font-weight:700; color:var(--muted); display:block; margin-bottom:3px;}
-  input, select{
-    width:100%; padding:11px 12px; border:1px solid var(--border); border-radius:11px;
-    font-size:14px; font-family:inherit; background:#fff; color:var(--text);
+  @keyframes slideUp{from{transform:translateY(50px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet-handle{width:44px; height:5px; background:#d1d5db; border-radius:999px; margin:0 auto 16px;}
+  .sheet-title{
+    text-align:center; font-size:18px; font-weight:800;
+    margin:2px 0 20px; color:var(--text); letter-spacing:-.2px;
   }
-  input:focus, select:focus{outline:2px solid var(--blue); outline-offset:-1px;}
-  .submit-btn{
-    padding:13px; border:none; border-radius:12px; background:var(--blue); color:#fff;
-    font-weight:800; font-size:14px; cursor:pointer; margin-top:4px; font-family:inherit;
+  .sheet-sub{
+    text-align:center; font-size:13px; color:var(--muted);
+    margin:-12px 0 18px; line-height:1.45;
   }
-  .menu-choice{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px;}
+
+  /* FORM */
+  form{display:flex; flex-direction:column; gap:14px;}
+  .field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .field-input{
+    width:100%; padding:14px 15px; border:1.5px solid var(--border);
+    border-radius:14px; font-size:15px; font-family:inherit;
+    background:#fff; color:var(--text); transition:border-color .15s, box-shadow .15s;
+  }
+  .field-input:focus{
+    outline:none; border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(24,90,219,.12);
+  }
+  .counter{text-align:right; font-size:11.5px; color:var(--muted); margin-top:6px; font-weight:600;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+
+  /* Segmented Control */
+  .seg-control{
+    display:grid; grid-template-columns:1fr 1fr; gap:6px;
+    background:#f1f5f9; padding:5px; border-radius:14px;
+  }
+  .seg-btn{
+    border:none; background:none; padding:11px 8px; border-radius:10px;
+    font-weight:800; font-size:13px; color:var(--muted);
+    cursor:pointer; font-family:inherit; transition:all .15s;
+  }
+  .seg-btn.active{background:#fff; color:var(--blue); box-shadow:0 2px 8px rgba(15,23,42,.08);}
+  .seg-btn.active.expense-active{color:var(--red);}
+
+  /* Chips Kategori Custom */
+  .chip-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .cat-chip{
+    padding:11px 6px; border-radius:12px; border:1.5px solid var(--border);
+    background:#fff; font-size:12.5px; font-weight:700; color:#475569;
+    cursor:pointer; font-family:inherit; text-align:center; transition:all .15s;
+  }
+  .cat-chip.active{
+    background:#eff6ff; border-color:var(--blue); color:var(--blue);
+    box-shadow:0 2px 8px rgba(24,90,219,.12);
+  }
+
+  /* Tombol Tanggal Custom */
+  .date-btn{
+    display:flex; justify-content:space-between; align-items:center;
+    text-align:left; cursor:pointer;
+  }
+  .date-btn span.ico{opacity:.7; font-size:16px;}
+
+  /* Preview Box */
+  .preview-box{
+    background:#f8fafc; border:1px solid var(--border); border-radius:14px;
+    padding:12px 14px; font-size:12.5px; color:var(--muted); line-height:1.6;
+  }
+  .preview-box b{color:var(--text);}
+  .preview-box .green{color:var(--green); font-weight:800;}
+  .preview-box .red{color:var(--red); font-weight:800;}
+
+  /* Buttons */
+  .btn-primary{
+    width:100%; padding:15px; border:none; border-radius:14px;
+    background:var(--blue); color:#fff; font-size:15px; font-weight:800;
+    cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 18px rgba(24,90,219,.28);
+    transition:transform .1s;
+  }
+  .btn-primary:active{transform:scale(.985);}
+  .btn-primary.danger{background:var(--red); box-shadow:0 6px 18px rgba(239,68,68,.28);}
+  .btn-secondary{
+    width:100%; padding:14px; border:1.5px solid var(--border);
+    border-radius:14px; background:#f8fafc; color:var(--text);
+    font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit;
+  }
+  .link-danger{
+    background:none; border:none; color:var(--red); font-size:12.5px;
+    font-weight:700; cursor:pointer; text-decoration:underline;
+    display:block; margin:16px auto 0;
+  }
+
+  /* Menu Choice */
+  .menu-choice{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
   .choice-btn{
-    padding:16px 10px; border-radius:14px; border:1px solid var(--border); background:#f8fafc;
-    display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; font-family:inherit;
+    padding:18px 12px; border-radius:16px; border:1.5px solid var(--border);
+    background:#f8fafc; display:flex; flex-direction:column; align-items:center;
+    gap:8px; cursor:pointer; font-family:inherit; transition:all .15s;
   }
-  .choice-btn .ci{font-size:26px;}
-  .choice-btn .ct{font-size:13px; font-weight:800; color:var(--text);}
-  .choice-btn .cs{font-size:11px; color:var(--muted); text-align:center;}
-  .backup-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-  .btn-sec{
-    padding:11px; border-radius:11px; border:1px solid var(--border); background:#f8fafc;
-    font-weight:700; font-size:13px; cursor:pointer; font-family:inherit;
+  .choice-btn:active{transform:scale(.97); border-color:var(--blue); background:#eff6ff;}
+  .choice-btn .ci{font-size:28px;}
+  .choice-btn .ct{font-size:13.5px; font-weight:800; color:var(--text);}
+  .choice-btn .cs{font-size:11px; color:var(--muted); text-align:center; line-height:1.3;}
+
+  /* Confirm Icon */
+  .confirm-icon{
+    width:56px; height:56px; border-radius:50%; margin:0 auto 12px;
+    display:grid; place-items:center; font-size:26px;
+    background:#fef2f2; color:var(--red);
   }
-  .link-danger{background:none; border:none; color:var(--red); font-size:12px; font-weight:700; cursor:pointer; text-decoration:underline; display:block; margin:14px auto 0;}
+  .confirm-icon.info{background:#eff6ff; color:var(--blue);}
+
+  /* Month Option List */
+  .month-option{
+    width:100%; display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; border-radius:14px; border:1.5px solid var(--border);
+    background:#fff; font-weight:800; font-size:14px; color:var(--text);
+    cursor:pointer; font-family:inherit; margin-bottom:10px; text-align:left;
+  }
+  .month-option.active{
+    background:#eff6ff; border-color:var(--blue); color:var(--blue);
+  }
+  .month-option .check{font-size:15px; font-weight:900;}
+
+  /* Calendar Custom */
+  .cal-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:14px;
+  }
+  .cal-nav{
+    width:36px; height:36px; border-radius:10px; border:1.5px solid var(--border);
+    background:#f8fafc; color:var(--text); font-weight:900; font-size:16px;
+    cursor:pointer; display:grid; place-items:center; font-family:inherit;
+  }
+  .cal-month-label{font-size:15px; font-weight:800; color:var(--text);}
+  .cal-weekdays{
+    display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+    font-size:11px; font-weight:700; color:var(--muted); text-align:center;
+    margin-bottom:6px;
+  }
+  .cal-grid{
+    display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+  }
+  .cal-day{
+    aspect-ratio:1; border:none; border-radius:11px; background:none;
+    font-size:13.5px; font-weight:700; color:var(--text); cursor:pointer;
+    display:grid; place-items:center; font-family:inherit;
+  }
+  .cal-day:hover{background:#f1f5f9;}
+  .cal-day.today{border:1.5px solid var(--blue); color:var(--blue);}
+  .cal-day.selected{background:var(--blue); color:#fff; box-shadow:0 4px 10px rgba(24,90,219,.3);}
+  .cal-day.empty{pointer-events:none; visibility:hidden;}
+  .cal-quick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+
+  /* Toast */
+  .toast{
+    position:fixed; bottom:96px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#0f172a; color:#fff; padding:11px 18px; border-radius:999px;
+    font-size:12.5px; font-weight:700; z-index:99; opacity:0; pointer-events:none;
+    transition:all .25s ease; max-width:90%; text-align:center;
+    box-shadow:0 8px 22px rgba(0,0,0,.24);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  textarea.field-input{resize:vertical; min-height:120px; font-family:monospace; font-size:12px;}
 </style>
 </head>
 <body>
@@ -223,7 +353,10 @@
     </div>
 
     <div class="month-row">
-      <select id="monthFilter" class="month-pill"></select>
+      <button type="button" id="monthFilterBtn" class="month-pill">
+        <span id="monthFilterLabel">Desember 2026</span>
+        <span>▾</span>
+      </button>
       <span class="month-label">Saldo Bulanan</span>
     </div>
 
@@ -232,7 +365,7 @@
       <button class="eye-btn" id="toggleEye" title="Sembunyikan/tampilkan">👁</button>
     </div>
     <div class="bal-main" id="mainBalance">Rp +0</div>
-    <div class="bal-sub" id="subBalance">Tersimpan lokal di perangkat ini</div>
+    <div class="bal-sub" id="subBalance">Offline · Tersimpan lokal di perangkat</div>
 
     <div class="hero-cards">
       <div class="hero-mini">
@@ -395,141 +528,213 @@
   </button>
 </nav>
 
-<!-- SHEETS -->
+<!-- ================= SHEET: SET NICKNAME ================= -->
+<div class="overlay" id="sheetNick">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Set Nickname</h3>
+    <div class="field">
+      <input type="text" id="nickInput" class="field-input" maxlength="16" placeholder="Masukkan nama panggilan" autocomplete="off">
+      <div class="counter" id="nickCounter">0/16</div>
+    </div>
+    <button type="button" class="btn-primary" id="saveNickBtn" style="margin-top:8px;">Save</button>
+  </div>
+</div>
+
+<!-- ================= SHEET: PILIH BULAN ================= -->
+<div class="overlay" id="sheetMonth">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Pilih Bulan</h3>
+    <div id="monthOptions"></div>
+  </div>
+</div>
+
+<!-- ================= SHEET: MENU + ================= -->
 <div class="overlay" id="sheetMenu">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3 class="sheet-title">Pilih Aksi</h3>
-      <button class="close-x" onclick="closeAllSheets()">✕</button>
-    </div>
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Pilih Aksi Cepat</h3>
     <div class="menu-choice">
       <button class="choice-btn" onclick="closeAllSheets(); openAddStock()">
         <span class="ci">📦</span>
         <span class="ct">Tambah Stok Barang</span>
-        <span class="cs">Nama, harga modal, harga jual & stok</span>
+        <span class="cs">Nama, modal, harga jual & stok</span>
       </button>
       <button class="choice-btn" onclick="closeAllSheets(); openTxSheet()">
         <span class="ci">🧾</span>
         <span class="ct">Catat Transaksi</span>
-        <span class="cs">Pemasukan / pengeluaran manual</span>
+        <span class="cs">Pemasukan / pengeluaran</span>
       </button>
     </div>
   </div>
 </div>
 
+<!-- ================= SHEET: ADD / EDIT STOCK ================= -->
 <div class="overlay" id="sheetStock">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3 class="sheet-title" id="stockSheetTitle">Tambah Stok Barang</h3>
-      <button class="close-x" onclick="closeAllSheets()">✕</button>
-    </div>
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title" id="stockSheetTitle">Tambah Stok Barang</h3>
     <form id="stockForm">
       <input type="hidden" id="itemId">
-      <div>
-        <label>Nama Barang</label>
-        <input type="text" id="itemName" placeholder="Contoh: Kopi Botol" required>
+      <div class="field">
+        <input type="text" id="itemName" class="field-input" maxlength="40" placeholder="Nama Barang (contoh: Kopi Botol)" required>
+        <div class="counter" id="itemNameCounter">0/40</div>
       </div>
       <div class="row2">
-        <div>
+        <div class="field">
           <label>Harga Modal (Rp)</label>
-          <input type="number" id="itemCost" min="0" step="any" required>
+          <input type="number" id="itemCost" class="field-input" min="0" step="any" placeholder="10000" required>
         </div>
-        <div>
+        <div class="field">
           <label>Harga Jual (Rp)</label>
-          <input type="number" id="itemSell" min="0" step="any" required>
+          <input type="number" id="itemSell" class="field-input" min="0" step="any" placeholder="15000" required>
         </div>
       </div>
-      <div>
+      <div class="field">
         <label>Jumlah Stok</label>
-        <input type="number" id="itemQty" min="0" step="1" value="1" required>
+        <input type="number" id="itemQty" class="field-input" min="0" step="1" value="1" required>
       </div>
-      <button type="submit" class="submit-btn">Simpan Barang</button>
+      <div class="preview-box" id="stockPreviewBox">
+        Untung per unit: <span class="green">Rp 0</span> · Total potensi: <span class="green">Rp 0</span>
+      </div>
+      <button type="submit" class="btn-primary">Simpan Barang</button>
     </form>
   </div>
 </div>
 
+<!-- ================= SHEET: SELL ITEM ================= -->
 <div class="overlay" id="sheetSell">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3 class="sheet-title">Jual Barang</h3>
-      <button class="close-x" onclick="closeAllSheets()">✕</button>
-    </div>
-    <p id="sellInfo" style="font-size:13px;color:#475569;margin:0 0 10px;line-height:1.5;"></p>
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Jual Barang</h3>
+    <div class="preview-box" id="sellInfo" style="margin-bottom:14px;"></div>
     <form id="sellForm">
       <input type="hidden" id="sellItemId">
-      <div>
-        <label>Jumlah Terjual</label>
-        <input type="number" id="sellQty" min="1" step="1" value="1" required>
+      <div class="row2">
+        <div class="field">
+          <label>Jumlah Terjual</label>
+          <input type="number" id="sellQty" class="field-input" min="1" step="1" value="1" required>
+        </div>
+        <div class="field">
+          <label>Harga Jual/Unit</label>
+          <input type="number" id="sellPriceInput" class="field-input" min="0" step="any" required>
+        </div>
       </div>
-      <div>
-        <label>Harga Jual per Unit (Rp)</label>
-        <input type="number" id="sellPriceInput" min="0" step="any" required>
-      </div>
-      <button type="submit" class="submit-btn">Catat Penjualan & Untung</button>
+      <div class="preview-box" id="sellPreviewBox"></div>
+      <button type="submit" class="btn-primary">Catat Penjualan</button>
     </form>
   </div>
 </div>
 
+<!-- ================= SHEET: MANUAL TX ================= -->
 <div class="overlay" id="sheetTx">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3 class="sheet-title">Catat Transaksi Manual</h3>
-      <button class="close-x" onclick="closeAllSheets()">✕</button>
-    </div>
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Catat Transaksi</h3>
     <form id="txForm">
+      <div class="seg-control">
+        <button type="button" class="seg-btn active expense-active" id="segExpense">Pengeluaran</button>
+        <button type="button" class="seg-btn" id="segIncome">Pemasukan</button>
+      </div>
+      <input type="hidden" id="txType" value="expense">
       <div class="row2">
-        <div>
-          <label>Jenis</label>
-          <select id="txType">
-            <option value="expense">Pengeluaran</option>
-            <option value="income">Pemasukan</option>
-          </select>
-        </div>
-        <div>
+        <div class="field">
           <label>Jumlah (Rp)</label>
-          <input type="number" id="txAmount" min="1" step="any" required>
+          <input type="number" id="txAmount" class="field-input" min="1" step="any" placeholder="0" required>
         </div>
-      </div>
-      <div class="row2">
-        <div>
-          <label>Kategori</label>
-          <select id="txCategory"></select>
-        </div>
-        <div>
+        <div class="field">
           <label>Tanggal</label>
-          <input type="date" id="txDate" required>
+          <input type="hidden" id="txDate">
+          <button type="button" id="txDateBtn" class="field-input date-btn">
+            <span id="txDateLabel">Pilih tanggal</span>
+            <span class="ico">📅</span>
+          </button>
         </div>
       </div>
-      <div>
-        <label>Catatan</label>
-        <input type="text" id="txNote" placeholder="Contoh: Penjualan / keperluan">
+      <div class="field">
+        <label>Kategori</label>
+        <input type="hidden" id="txCategory" value="">
+        <div class="chip-grid" id="txCategoryChips"></div>
       </div>
-      <div>
-        <label>Untung Bersih (opsional, untuk pemasukan)</label>
-        <input type="number" id="txProfit" step="any" placeholder="Isi jika pemasukan punya modal">
+      <div class="field">
+        <input type="text" id="txNote" class="field-input" maxlength="60" placeholder="Catatan (opsional)">
+        <div class="counter" id="txNoteCounter">0/60</div>
       </div>
-      <button type="submit" class="submit-btn">Simpan Transaksi</button>
+      <div class="field" id="txProfitWrap">
+        <label>Untung Bersih (opsional)</label>
+        <input type="number" id="txProfit" class="field-input" step="any" placeholder="Isi jika pemasukan punya modal">
+      </div>
+      <button type="submit" class="btn-primary">Simpan Transaksi</button>
     </form>
   </div>
 </div>
 
+<!-- ================= SHEET: KALENDER CUSTOM ================= -->
+<div class="overlay" id="sheetDate">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Pilih Tanggal</h3>
+    <div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev">‹</button>
+      <div class="cal-month-label" id="calMonthLabel"></div>
+      <button type="button" class="cal-nav" id="calNext">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-quick">
+      <button type="button" class="btn-secondary" id="calToday">Hari Ini</button>
+      <button type="button" class="btn-secondary" id="calYesterday">Kemarin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHEET: BACKUP ================= -->
 <div class="overlay" id="sheetBackup">
   <div class="sheet">
-    <div class="sheet-head">
-      <h3 class="sheet-title">Backup & Restore Lokal</h3>
-      <button class="close-x" onclick="closeAllSheets()">✕</button>
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Backup & Restore</h3>
+    <p class="sheet-sub">File backup berisi seluruh transaksi dan stok barang, tersimpan lokal di perangkat Anda.</p>
+    <div class="row2" style="margin-bottom:12px;">
+      <button class="btn-secondary" id="exportBtn">⬇ Export JSON</button>
+      <button class="btn-secondary" id="importBtn">⬆ Import File</button>
     </div>
-    <p style="font-size:12.5px;color:#64748b;margin:0 0 12px;line-height:1.5;">
-      File backup disimpan di perangkat Anda dan berisi seluruh transaksi serta stok barang.
-    </p>
-    <div class="backup-row">
-      <button class="btn-sec" id="exportBtn">⬇ Export JSON</button>
-      <button class="btn-sec" id="importBtn">⬆ Import JSON</button>
-    </div>
+    <button class="btn-secondary" id="pasteJsonBtn" style="margin-bottom:12px;">📋 Tempel Kode JSON</button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <button class="link-danger" id="clearAll">Hapus Semua Data</button>
   </div>
 </div>
+
+<!-- ================= SHEET: TEMPEL JSON ================= -->
+<div class="overlay" id="sheetPasteJson">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Tempel Backup JSON</h3>
+    <div class="field">
+      <textarea id="pasteJsonInput" class="field-input" placeholder='Tempel isi file backup di sini...'></textarea>
+    </div>
+    <button type="button" class="btn-primary" id="doPasteImportBtn" style="margin-top:8px;">Import Data</button>
+  </div>
+</div>
+
+<!-- ================= SHEET: CONFIRM ================= -->
+<div class="overlay" id="sheetConfirm">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="confirm-icon" id="confirmIcon">🗑</div>
+    <h3 class="sheet-title" id="confirmTitle" style="margin-bottom:8px;">Konfirmasi</h3>
+    <p class="sheet-sub" id="confirmMsg" style="margin:0 0 20px;"></p>
+    <div class="row2">
+      <button type="button" class="btn-secondary" id="confirmCancel">Batal</button>
+      <button type="button" class="btn-primary danger" id="confirmOk">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
 
 <script>
 const KEY_TX = 'aplikasi_keuangan_v1';
@@ -543,6 +748,8 @@ const CATEGORIES = {
 const $ = id => document.getElementById(id);
 let hideBalance = false;
 let currentMonth = '';
+let selectedTxDate = todayISO();
+let calendarYM = todayISO().slice(0,7);
 let transactions = loadJSON(KEY_TX, []);
 let items = loadJSON(KEY_STOCK, []);
 let nick = localStorage.getItem(KEY_NICK) || 'Jecfl';
@@ -582,7 +789,36 @@ function uid(){
   return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 }
 
-/* TABS & SHEETS */
+/* TOAST */
+let toastTimer = null;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* CONFIRM */
+let confirmCallback = null;
+function askConfirm(title, msg, okText, onOk, isInfo=false){
+  $('confirmTitle').textContent = title;
+  $('confirmMsg').textContent = msg;
+  $('confirmOk').textContent = okText || 'Hapus';
+  $('confirmIcon').textContent = isInfo ? '❓' : '🗑';
+  $('confirmIcon').className = 'confirm-icon' + (isInfo ? ' info' : '');
+  $('confirmOk').className = 'btn-primary' + (isInfo ? '' : ' danger');
+  confirmCallback = onOk;
+  openSheet('sheetConfirm');
+}
+$('confirmCancel').addEventListener('click', closeAllSheets);
+$('confirmOk').addEventListener('click', () => {
+  closeAllSheets();
+  if(typeof confirmCallback === 'function') confirmCallback();
+  confirmCallback = null;
+});
+
+/* SHEETS & TABS */
 function switchTab(tab){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const target = $('view-' + tab);
@@ -592,46 +828,358 @@ function switchTab(tab){
   renderAll();
 }
 function openSheet(id){
-  closeAllSheets();
+  document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
   $(id).classList.add('open');
+  document.body.classList.add('no-scroll');
 }
 function closeAllSheets(){
   document.querySelectorAll('.overlay').forEach(o => o.classList.remove('open'));
+  document.body.classList.remove('no-scroll');
 }
 document.querySelectorAll('.overlay').forEach(ov => {
   ov.addEventListener('click', e => { if(e.target === ov) closeAllSheets(); });
 });
 
-function openAddStock(){
-  $('stockSheetTitle').textContent = 'Tambah Stok Barang';
-  $('stockForm').reset();
-  $('itemId').value = '';
-  $('itemQty').value = 1;
-  openSheet('sheetStock');
+/* NICKNAME */
+function openNickSheet(){
+  const input = $('nickInput');
+  input.value = nick;
+  $('nickCounter').textContent = `${nick.length}/16`;
+  openSheet('sheetNick');
+  setTimeout(() => input.focus(), 180);
 }
-function openTxSheet(){
-  $('txForm').reset();
-  $('txDate').value = todayISO();
-  updateTxCategories();
-  openSheet('sheetTx');
-}
+$('editNick').addEventListener('click', openNickSheet);
+$('nickInput').addEventListener('input', e => {
+  $('nickCounter').textContent = `${e.target.value.length}/16`;
+});
+$('nickInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); $('saveNickBtn').click(); }
+});
+$('saveNickBtn').addEventListener('click', () => {
+  const val = $('nickInput').value.trim();
+  if(!val){ showToast('Nama tidak boleh kosong'); return; }
+  nick = val.slice(0,16);
+  localStorage.setItem(KEY_NICK, nick);
+  $('nickName').textContent = nick;
+  closeAllSheets();
+  showToast('Nama berhasil disimpan ✓');
+});
 
-/* MONTH FILTER */
+/* MONTH PICKER CUSTOM */
 function renderMonthFilter(){
   const prev = currentMonth;
   const months = [...new Set(transactions.map(t => t.date.slice(0,7)))].sort().reverse();
   const currentYM = todayISO().slice(0,7);
   if(!months.includes(currentYM)) months.unshift(currentYM);
 
-  $('monthFilter').innerHTML = months.map(m =>
-    `<option value="${m}">${monthLabel(m)}</option>`
-  ).join('');
-
   currentMonth = months.includes(prev) ? prev : months[0];
-  $('monthFilter').value = currentMonth;
+  $('monthFilterLabel').textContent = monthLabel(currentMonth);
+
+  $('monthOptions').innerHTML = months.map(m => `
+    <button type="button" class="month-option ${m === currentMonth ? 'active' : ''}" data-month="${m}">
+      <span>${monthLabel(m)}</span>
+      <span class="check">${m === currentMonth ? '✓' : ''}</span>
+    </button>
+  `).join('');
 }
-$('monthFilter').addEventListener('change', e => {
-  currentMonth = e.target.value;
+$('monthFilterBtn').addEventListener('click', () => {
+  renderMonthFilter();
+  openSheet('sheetMonth');
+});
+$('monthOptions').addEventListener('click', e => {
+  const btn = e.target.closest('.month-option');
+  if(!btn) return;
+  currentMonth = btn.dataset.month;
+  $('monthFilterLabel').textContent = monthLabel(currentMonth);
+  closeAllSheets();
+  renderAll();
+});
+
+/* STOCK SHEET */
+function openAddStock(){
+  $('stockSheetTitle').textContent = 'Tambah Stok Barang';
+  $('stockForm').reset();
+  $('itemId').value = '';
+  $('itemQty').value = 1;
+  $('itemNameCounter').textContent = '0/40';
+  updateStockPreview();
+  openSheet('sheetStock');
+}
+function updateStockPreview(){
+  const cost = Number($('itemCost').value) || 0;
+  const sell = Number($('itemSell').value) || 0;
+  const qty = Number($('itemQty').value) || 0;
+  const unit = sell - cost;
+  const total = unit * qty;
+  $('stockPreviewBox').innerHTML =
+    `Untung per unit: <span class="${unit>=0?'green':'red'}">${rupiah(unit)}</span> · Total potensi: <span class="${total>=0?'green':'red'}">${rupiah(total)}</span>`;
+}
+$('itemName').addEventListener('input', e => {
+  $('itemNameCounter').textContent = `${e.target.value.length}/40`;
+});
+['itemCost','itemSell','itemQty'].forEach(id => $(id).addEventListener('input', updateStockPreview));
+
+$('stockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('itemId').value;
+  const name = $('itemName').value.trim();
+  const cost = Number($('itemCost').value);
+  const sell = Number($('itemSell').value);
+  const stock = Number($('itemQty').value);
+
+  if(!name || cost < 0 || sell < 0 || stock < 0){
+    showToast('Lengkapi data barang dengan benar'); return;
+  }
+  if(id){
+    const it = items.find(x => x.id === id);
+    if(it){ it.name = name; it.cost = cost; it.sell = sell; it.stock = stock; }
+  } else {
+    items.push({ id: uid(), name, cost, sell, stock });
+  }
+  saveAll();
+  closeAllSheets();
+  renderAll();
+  showToast('Barang berhasil disimpan ✓');
+});
+
+function editItem(id){
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+  $('stockSheetTitle').textContent = 'Edit Stok Barang';
+  $('itemId').value = it.id;
+  $('itemName').value = it.name;
+  $('itemCost').value = it.cost;
+  $('itemSell').value = it.sell;
+  $('itemQty').value = it.stock;
+  $('itemNameCounter').textContent = `${it.name.length}/40`;
+  updateStockPreview();
+  openSheet('sheetStock');
+}
+function deleteItem(id){
+  askConfirm('Hapus Barang', 'Barang ini akan dihapus dari daftar stok.', 'Hapus', () => {
+    items = items.filter(x => x.id !== id);
+    saveAll();
+    renderAll();
+    showToast('Barang dihapus');
+  });
+}
+
+/* SELL SHEET */
+function updateSellPreview(){
+  const id = $('sellItemId').value;
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+  const qty = Number($('sellQty').value) || 0;
+  const price = Number($('sellPriceInput').value) || 0;
+  const revenue = qty * price;
+  const profit = (price - Number(it.cost)) * qty;
+  $('sellPreviewBox').innerHTML =
+    `Pendapatan: <b>${rupiah(revenue)}</b><br>Keuntungan: <span class="${profit>=0?'green':'red'}">${rupiah(profit)}</span>`;
+}
+function openSell(id){
+  const it = items.find(x => x.id === id);
+  if(!it || it.stock <= 0) return;
+  $('sellItemId').value = it.id;
+  $('sellQty').value = 1;
+  $('sellQty').max = it.stock;
+  $('sellPriceInput').value = it.sell;
+  const unitProfit = Number(it.sell) - Number(it.cost);
+  $('sellInfo').innerHTML = `
+    <b>${escapeHtml(it.name)}</b><br>
+    Stok tersedia: <b>${it.stock}</b> · Modal: <b>${rupiah(it.cost)}</b> · Harga jual: <b>${rupiah(it.sell)}</b><br>
+    Estimasi untung/unit: <span class="${unitProfit>=0?'green':'red'}">${rupiah(unitProfit)}</span>
+  `;
+  updateSellPreview();
+  openSheet('sheetSell');
+}
+['sellQty','sellPriceInput'].forEach(id => $(id).addEventListener('input', updateSellPreview));
+
+$('sellForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = $('sellItemId').value;
+  const it = items.find(x => x.id === id);
+  if(!it) return;
+
+  const qty = Number($('sellQty').value);
+  const price = Number($('sellPriceInput').value);
+
+  if(!Number.isFinite(qty) || qty <= 0 || qty > it.stock){
+    showToast(`Jumlah tidak valid. Stok tersedia: ${it.stock}`); return;
+  }
+  if(!Number.isFinite(price) || price < 0){
+    showToast('Harga jual tidak valid'); return;
+  }
+
+  const revenue = qty * price;
+  const profit = (price - Number(it.cost)) * qty;
+
+  it.stock -= qty;
+  transactions.push({
+    id: uid(),
+    type: 'income',
+    amount: revenue,
+    category: 'Penjualan Barang',
+    date: todayISO(),
+    note: `${it.name} (${qty}x @ ${rupiah(price)})`,
+    itemId: it.id,
+    itemName: it.name,
+    profit
+  });
+
+  saveAll();
+  closeAllSheets();
+  renderMonthFilter();
+  renderAll();
+  showToast(`Terjual! +${rupiah(revenue)} · Untung +${rupiah(profit)}`);
+});
+
+/* MANUAL TX SHEET */
+function setTxType(type){
+  $('txType').value = type;
+  $('segExpense').classList.toggle('active', type === 'expense');
+  $('segExpense').classList.toggle('expense-active', type === 'expense');
+  $('segIncome').classList.toggle('active', type === 'income');
+  $('txProfitWrap').style.display = type === 'income' ? 'block' : 'none';
+  renderCategoryChips();
+}
+$('segExpense').addEventListener('click', () => setTxType('expense'));
+$('segIncome').addEventListener('click', () => setTxType('income'));
+
+function renderCategoryChips(){
+  const type = $('txType').value;
+  const opts = CATEGORIES[type];
+  const prev = $('txCategory').value;
+  const selected = opts.includes(prev) ? prev : opts[0];
+  $('txCategory').value = selected;
+
+  $('txCategoryChips').innerHTML = opts.map(c =>
+    `<button type="button" class="cat-chip ${c === selected ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+  ).join('');
+}
+$('txCategoryChips').addEventListener('click', e => {
+  const chip = e.target.closest('.cat-chip');
+  if(!chip) return;
+  $('txCategory').value = chip.dataset.cat;
+  renderCategoryChips();
+});
+
+function setTxDate(iso){
+  selectedTxDate = iso;
+  $('txDate').value = iso;
+  $('txDateLabel').textContent = formatDate(iso);
+}
+function openTxSheet(){
+  $('txForm').reset();
+  setTxDate(todayISO());
+  $('txNoteCounter').textContent = '0/60';
+  $('txCategory').value = '';
+  setTxType('expense');
+  openSheet('sheetTx');
+}
+$('txNote').addEventListener('input', e => {
+  $('txNoteCounter').textContent = `${e.target.value.length}/60`;
+});
+$('txDateBtn').addEventListener('click', () => {
+  calendarYM = selectedTxDate.slice(0,7);
+  renderCalendar();
+  openSheet('sheetDate');
+});
+
+/* CALENDAR CUSTOM */
+function renderCalendar(){
+  const [y, m] = calendarYM.split('-').map(Number);
+  $('calMonthLabel').textContent = monthLabel(calendarYM);
+
+  const firstDay = new Date(y, m - 1, 1).getDay(); // 0 = Minggu
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const today = todayISO();
+
+  let html = '';
+  for(let i = 0; i < firstDay; i++){
+    html += `<div class="cal-day empty"></div>`;
+  }
+  for(let d = 1; d <= daysInMonth; d++){
+    const iso = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cls = [
+      'cal-day',
+      iso === today ? 'today' : '',
+      iso === selectedTxDate ? 'selected' : ''
+    ].filter(Boolean).join(' ');
+    html += `<button type="button" class="${cls}" data-date="${iso}">${d}</button>`;
+  }
+  $('calGrid').innerHTML = html;
+}
+$('calPrev').addEventListener('click', () => {
+  const [y, m] = calendarYM.split('-').map(Number);
+  const d = new Date(y, m - 2, 1);
+  calendarYM = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  renderCalendar();
+});
+$('calNext').addEventListener('click', () => {
+  const [y, m] = calendarYM.split('-').map(Number);
+  const d = new Date(y, m, 1);
+  calendarYM = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  renderCalendar();
+});
+$('calGrid').addEventListener('click', e => {
+  const btn = e.target.closest('.cal-day');
+  if(!btn || !btn.dataset.date) return;
+  setTxDate(btn.dataset.date);
+  openSheet('sheetTx');
+});
+$('calToday').addEventListener('click', () => {
+  setTxDate(todayISO());
+  openSheet('sheetTx');
+});
+$('calYesterday').addEventListener('click', () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  setTxDate(iso);
+  openSheet('sheetTx');
+});
+
+$('txForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = $('txType').value;
+  const amount = Number($('txAmount').value);
+  const date = $('txDate').value;
+  if(!Number.isFinite(amount) || amount <= 0){ showToast('Jumlah harus lebih dari 0'); return; }
+  if(!date){ showToast('Tanggal wajib diisi'); return; }
+
+  let profit = Number($('txProfit').value) || 0;
+  if(type === 'expense') profit = 0;
+
+  transactions.push({
+    id: uid(),
+    type,
+    amount,
+    category: $('txCategory').value || CATEGORIES[type][0],
+    date,
+    note: $('txNote').value.trim(),
+    profit
+  });
+
+  saveAll();
+  closeAllSheets();
+  renderMonthFilter();
+  renderAll();
+  showToast('Transaksi berhasil disimpan ✓');
+});
+
+function deleteTx(id){
+  askConfirm('Hapus Transaksi', 'Transaksi ini akan dihapus dari riwayat.', 'Hapus', () => {
+    transactions = transactions.filter(t => String(t.id) !== String(id));
+    saveAll();
+    renderMonthFilter();
+    renderAll();
+    showToast('Transaksi dihapus');
+  });
+}
+
+/* EYE */
+$('toggleEye').addEventListener('click', () => {
+  hideBalance = !hideBalance;
   renderAll();
 });
 
@@ -808,165 +1356,6 @@ function renderTx(){
     : '<p class="empty">Belum ada transaksi di bulan ini</p>';
 }
 
-/* STOCK CRUD */
-$('stockForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const id = $('itemId').value;
-  const name = $('itemName').value.trim();
-  const cost = Number($('itemCost').value);
-  const sell = Number($('itemSell').value);
-  const stock = Number($('itemQty').value);
-
-  if(!name || cost < 0 || sell < 0 || stock < 0){
-    alert('Lengkapi data barang dengan benar'); return;
-  }
-  if(id){
-    const it = items.find(x => x.id === id);
-    if(it){ it.name = name; it.cost = cost; it.sell = sell; it.stock = stock; }
-  } else {
-    items.push({ id: uid(), name, cost, sell, stock });
-  }
-  saveAll();
-  closeAllSheets();
-  renderAll();
-});
-
-function editItem(id){
-  const it = items.find(x => x.id === id);
-  if(!it) return;
-  $('stockSheetTitle').textContent = 'Edit Stok Barang';
-  $('itemId').value = it.id;
-  $('itemName').value = it.name;
-  $('itemCost').value = it.cost;
-  $('itemSell').value = it.sell;
-  $('itemQty').value = it.stock;
-  openSheet('sheetStock');
-}
-function deleteItem(id){
-  if(!confirm('Hapus barang ini dari stok?')) return;
-  items = items.filter(x => x.id !== id);
-  saveAll();
-  renderAll();
-}
-
-/* SELL ITEM */
-function openSell(id){
-  const it = items.find(x => x.id === id);
-  if(!it || it.stock <= 0) return;
-  $('sellItemId').value = it.id;
-  $('sellQty').value = 1;
-  $('sellQty').max = it.stock;
-  $('sellPriceInput').value = it.sell;
-  const unitProfit = Number(it.sell) - Number(it.cost);
-  $('sellInfo').innerHTML = `
-    <b>${escapeHtml(it.name)}</b><br>
-    Stok: <b>${it.stock}</b> · Modal: <b>${rupiah(it.cost)}</b> · Harga jual: <b>${rupiah(it.sell)}</b><br>
-    Estimasi untung/unit: <b style="color:${unitProfit>=0?'#16a34a':'#ef4444'}">${rupiah(unitProfit)}</b>
-  `;
-  openSheet('sheetSell');
-}
-
-$('sellForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const id = $('sellItemId').value;
-  const it = items.find(x => x.id === id);
-  if(!it) return;
-
-  const qty = Number($('sellQty').value);
-  const price = Number($('sellPriceInput').value);
-
-  if(!Number.isFinite(qty) || qty <= 0 || qty > it.stock){
-    alert(`Jumlah tidak valid. Stok tersedia: ${it.stock}`); return;
-  }
-  if(!Number.isFinite(price) || price < 0){
-    alert('Harga jual tidak valid'); return;
-  }
-
-  const revenue = qty * price;
-  const profit = (price - Number(it.cost)) * qty;
-
-  it.stock -= qty;
-  transactions.push({
-    id: uid(),
-    type: 'income',
-    amount: revenue,
-    category: 'Penjualan Barang',
-    date: todayISO(),
-    note: `${it.name} (${qty}x @ ${rupiah(price)})`,
-    itemId: it.id,
-    itemName: it.name,
-    profit
-  });
-
-  saveAll();
-  closeAllSheets();
-  renderMonthFilter();
-  renderAll();
-  alert(`Penjualan tercatat!\nPendapatan: ${rupiah(revenue)}\nKeuntungan: ${rupiah(profit)}`);
-});
-
-/* MANUAL TRANSACTION */
-function updateTxCategories(){
-  const type = $('txType').value;
-  const prev = $('txCategory').value;
-  const opts = CATEGORIES[type];
-  $('txCategory').innerHTML = opts.map(c => `<option>${c}</option>`).join('');
-  if(opts.includes(prev)) $('txCategory').value = prev;
-}
-$('txType').addEventListener('change', updateTxCategories);
-
-$('txForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const type = $('txType').value;
-  const amount = Number($('txAmount').value);
-  const date = $('txDate').value;
-  if(!Number.isFinite(amount) || amount <= 0){ alert('Jumlah harus lebih dari 0'); return; }
-  if(!date){ alert('Tanggal wajib diisi'); return; }
-
-  let profit = Number($('txProfit').value) || 0;
-  if(type === 'expense') profit = 0;
-
-  transactions.push({
-    id: uid(),
-    type,
-    amount,
-    category: $('txCategory').value,
-    date,
-    note: $('txNote').value.trim(),
-    profit
-  });
-
-  saveAll();
-  closeAllSheets();
-  $('txForm').reset();
-  $('txDate').value = todayISO();
-  updateTxCategories();
-  renderMonthFilter();
-  renderAll();
-});
-
-function deleteTx(id){
-  if(!confirm('Hapus transaksi ini?')) return;
-  transactions = transactions.filter(t => String(t.id) !== String(id));
-  saveAll();
-  renderMonthFilter();
-  renderAll();
-}
-
-/* NICKNAME & EYE */
-$('editNick').addEventListener('click', () => {
-  const val = prompt('Masukkan nama panggilan:', nick);
-  if(val && val.trim()){
-    nick = val.trim().slice(0,18);
-    localStorage.setItem(KEY_NICK, nick);
-    $('nickName').textContent = nick;
-  }
-});
-$('toggleEye').addEventListener('click', () => {
-  hideBalance = !hideBalance;
-  renderAll();
-});
-
 /* BACKUP / IMPORT */
 $('exportBtn').addEventListener('click', () => {
   const payload = {
@@ -984,44 +1373,41 @@ $('exportBtn').addEventListener('click', () => {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  showToast('Backup berhasil diunduh ✓');
 });
 $('importBtn').addEventListener('click', () => $('importFile').click());
+$('pasteJsonBtn').addEventListener('click', () => {
+  $('pasteJsonInput').value = '';
+  openSheet('sheetPasteJson');
+});
 
-$('importFile').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try{
-      const parsed = JSON.parse(reader.result);
-      let txArr, itemArr;
-      if(Array.isArray(parsed)){
-        txArr = parsed;
-        itemArr = items;
-      } else {
-        txArr = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-        itemArr = Array.isArray(parsed.items) ? parsed.items : [];
-      }
+function processImportText(text){
+  try{
+    const parsed = JSON.parse(text);
+    let txArr, itemArr;
+    if(Array.isArray(parsed)){
+      txArr = parsed;
+      itemArr = items;
+    } else {
+      txArr = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+      itemArr = Array.isArray(parsed.items) ? parsed.items : [];
+    }
 
-      const validTx = txArr.every(t =>
-        t && typeof t.amount === 'number' && t.amount > 0 &&
-        typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date) &&
-        (t.type === 'income' || t.type === 'expense')
-      );
-      if(!validTx) throw new Error('Format transaksi tidak valid');
+    const validTx = txArr.every(t =>
+      t && typeof t.amount === 'number' && t.amount > 0 &&
+      typeof t.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(t.date) &&
+      (t.type === 'income' || t.type === 'expense')
+    );
+    if(!validTx) throw new Error('Format transaksi tidak valid');
 
-      const validItems = itemArr.every(it =>
-        it && typeof it.name === 'string' &&
-        typeof it.cost === 'number' && typeof it.sell === 'number' &&
-        typeof it.stock === 'number'
-      );
-      if(!validItems) throw new Error('Format stok barang tidak valid');
+    const validItems = itemArr.every(it =>
+      it && typeof it.name === 'string' &&
+      typeof it.cost === 'number' && typeof it.sell === 'number' &&
+      typeof it.stock === 'number'
+    );
+    if(!validItems) throw new Error('Format stok barang tidak valid');
 
-      if((transactions.length || items.length) &&
-         !confirm(`Ganti data sekarang (${transactions.length} transaksi, ${items.length} barang) dengan file backup (${txArr.length} transaksi, ${itemArr.length} barang)?`)){
-        e.target.value = ''; return;
-      }
-
+    const applyImport = () => {
       transactions = txArr.map(t => ({
         id: t.id || uid(),
         type: t.type,
@@ -1046,32 +1432,64 @@ $('importFile').addEventListener('change', e => {
       renderMonthFilter();
       renderAll();
       closeAllSheets();
-      alert(`Berhasil import ${transactions.length} transaksi dan ${items.length} barang`);
-    }catch(err){
-      alert('Gagal import: ' + err.message);
+      showToast(`Import sukses: ${transactions.length} transaksi, ${items.length} barang`);
+    };
+
+    if(transactions.length || items.length){
+      askConfirm(
+        'Ganti Data?',
+        `Ganti data sekarang (${transactions.length} transaksi, ${items.length} barang) dengan isi backup (${txArr.length} transaksi, ${itemArr.length} barang)?`,
+        'Ganti',
+        applyImport,
+        true
+      );
+    } else {
+      applyImport();
     }
+  }catch(err){
+    showToast('Gagal import: ' + err.message);
+  }
+}
+
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    processImportText(reader.result);
     e.target.value = '';
   };
   reader.readAsText(file);
 });
 
+$('doPasteImportBtn').addEventListener('click', () => {
+  const text = $('pasteJsonInput').value.trim();
+  if(!text){ showToast('Tempel kode JSON terlebih dahulu'); return; }
+  processImportText(text);
+});
+
 $('clearAll').addEventListener('click', () => {
   if(!transactions.length && !items.length) return;
-  if(!confirm('Hapus SEMUA transaksi dan stok barang?')) return;
-  transactions = [];
-  items = [];
-  saveAll();
-  renderMonthFilter();
-  renderAll();
-  closeAllSheets();
+  askConfirm('Hapus Semua Data', 'Semua transaksi dan stok barang akan dihapus permanen dari perangkat ini.', 'Hapus Semua', () => {
+    transactions = [];
+    items = [];
+    saveAll();
+    renderMonthFilter();
+    renderAll();
+    closeAllSheets();
+    showToast('Semua data dihapus');
+  });
 });
 
 /* INIT */
-$('txDate').value = todayISO();
+setTxDate(todayISO());
 $('itemQty').value = 1;
-updateTxCategories();
 renderMonthFilter();
 renderAll();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
