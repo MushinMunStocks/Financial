@@ -30,6 +30,12 @@
   .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;}
   .greet{font-size:18px; font-weight:800; display:flex; align-items:center; gap:6px;}
   .edit-nick{background:rgba(255,255,255,.22); border:none; color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer; font-size:12px; display:grid; place-items:center;}
+  .top-right{display:flex; align-items:center; gap:6px;}
+  .icon-pill{
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.25);
+    color:#fff; width:32px; height:32px; border-radius:50%;
+    display:grid; place-items:center; cursor:pointer; font-size:14px;
+  }
   .offline-badge{
     background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25);
     color:#e0ecff; padding:6px 10px; border-radius:999px;
@@ -47,7 +53,14 @@
   .badge-pos{color:#6ee7b7; font-weight:700; font-size:10px;}
   .badge-neg{color:#fca5a5; font-weight:700; font-size:10px;}
   .eye-btn{background:none; border:none; color:rgba(255,255,255,.88); cursor:pointer; padding:0; font-size:14px;}
-  .bal-main{font-size:30px; font-weight:800; margin:6px 0 4px; letter-spacing:-.5px;}
+  .bal-main{
+    font-size:30px; font-weight:800; margin:6px 0 4px; letter-spacing:-.5px;
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+  }
+  .bal-edit-ico{
+    font-size:13px; background:rgba(255,255,255,.2); width:24px; height:24px;
+    border-radius:50%; display:grid; place-items:center;
+  }
   .bal-sub{font-size:11px; color:rgba(255,255,255,.75);}
   .hero-cards{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
   .hero-mini{background:rgba(0,0,0,.18); border-radius:14px; padding:11px 12px; display:flex; align-items:center; gap:9px;}
@@ -69,7 +82,7 @@
     background:#eff6ff; color:var(--blue); border:2px solid #dbeafe;
   }
   .qa.dark .qa-icon{background:var(--blue); color:#fff; border-color:var(--blue);}
-  .qa span{font-size:10.5px; font-weight:600; color:#334155; text-align:center; line-height:1.2;}
+  .qa span{font-size:10px; font-weight:600; color:#334155; text-align:center; line-height:1.2;}
 
   /* BANNER */
   .banner{
@@ -94,10 +107,12 @@
   .profit-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
   .p-box{padding:12px; border-radius:14px; border:1px solid var(--border); background:#fafcff;}
   .p-box.highlight{background:#ecfdf5; border-color:#a7f3d0;}
+  .p-box.blue-box{background:#eff6ff; border-color:#bfdbfe;}
   .p-label{font-size:11px; color:var(--muted); margin-bottom:4px;}
   .p-val{font-size:16px; font-weight:800; color:var(--text);}
   .p-val.green{color:var(--green);}
   .p-val.blue{color:var(--blue);}
+  .p-val.red{color:var(--red);}
 
   /* STOCK CARD */
   .stock-card{
@@ -138,6 +153,28 @@
   .tx-profit{font-size:10px; color:var(--green); font-weight:700;}
   .del-btn{background:none; border:none; color:#94a3b8; cursor:pointer; font-size:13px; margin-left:6px;}
   .empty{text-align:center; color:var(--muted); font-size:13px; padding:18px 8px; margin:0;}
+
+  /* BAR PROGRESS */
+  .bar-row{margin-bottom:12px;}
+  .bar-row:last-child{margin-bottom:0;}
+  .bar-top{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-bottom:5px; gap:8px;}
+  .bar-top b{font-weight:800; color:var(--text);}
+  .bar-sub{font-size:11px; color:var(--muted);}
+  .bar-track{height:9px; background:#eef2f7; border-radius:999px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:999px; transition:width .3s ease;}
+  .bar-fill.green{background:var(--green);}
+  .bar-fill.amber{background:var(--amber);}
+  .bar-fill.red{background:var(--red);}
+  .bar-fill.blue{background:var(--blue);}
+
+  .insight-list{display:flex; flex-direction:column; gap:8px; margin-top:4px;}
+  .insight-item{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:12px; background:#f8fafc; border:1px solid var(--border);
+    font-size:12.5px;
+  }
+  .insight-item .lbl{color:var(--muted); font-weight:600;}
+  .insight-item .val{font-weight:800; color:var(--text); text-align:right;}
 
   /* BOTTOM NAV */
   .bottom-nav{
@@ -215,7 +252,16 @@
   .seg-btn.active{background:#fff; color:var(--blue); box-shadow:0 2px 8px rgba(15,23,42,.08);}
   .seg-btn.active.expense-active{color:var(--red);}
 
-  /* Chips Kategori Custom */
+  /* Quick add buttons */
+  .quick-add-row{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;}
+  .quick-add-btn{
+    padding:8px 4px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; font-size:11.5px; font-weight:800; color:#334155;
+    cursor:pointer; font-family:inherit;
+  }
+  .quick-add-btn:active{background:#eff6ff; border-color:var(--blue); color:var(--blue);}
+
+  /* Chips Kategori */
   .chip-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
   .cat-chip{
     padding:11px 6px; border-radius:12px; border:1.5px solid var(--border);
@@ -227,14 +273,12 @@
     box-shadow:0 2px 8px rgba(24,90,219,.12);
   }
 
-  /* Tombol Tanggal Custom */
   .date-btn{
     display:flex; justify-content:space-between; align-items:center;
     text-align:left; cursor:pointer;
   }
   .date-btn span.ico{opacity:.7; font-size:16px;}
 
-  /* Preview Box */
   .preview-box{
     background:#f8fafc; border:1px solid var(--border); border-radius:14px;
     padding:12px 14px; font-size:12.5px; color:var(--muted); line-height:1.6;
@@ -243,7 +287,6 @@
   .preview-box .green{color:var(--green); font-weight:800;}
   .preview-box .red{color:var(--red); font-weight:800;}
 
-  /* Buttons */
   .btn-primary{
     width:100%; padding:15px; border:none; border-radius:14px;
     background:var(--blue); color:#fff; font-size:15px; font-weight:800;
@@ -264,19 +307,17 @@
     display:block; margin:16px auto 0;
   }
 
-  /* Menu Choice */
   .menu-choice{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
   .choice-btn{
-    padding:18px 12px; border-radius:16px; border:1.5px solid var(--border);
+    padding:16px 10px; border-radius:16px; border:1.5px solid var(--border);
     background:#f8fafc; display:flex; flex-direction:column; align-items:center;
     gap:8px; cursor:pointer; font-family:inherit; transition:all .15s;
   }
   .choice-btn:active{transform:scale(.97); border-color:var(--blue); background:#eff6ff;}
-  .choice-btn .ci{font-size:28px;}
-  .choice-btn .ct{font-size:13.5px; font-weight:800; color:var(--text);}
+  .choice-btn .ci{font-size:26px;}
+  .choice-btn .ct{font-size:13px; font-weight:800; color:var(--text);}
   .choice-btn .cs{font-size:11px; color:var(--muted); text-align:center; line-height:1.3;}
 
-  /* Confirm Icon */
   .confirm-icon{
     width:56px; height:56px; border-radius:50%; margin:0 auto 12px;
     display:grid; place-items:center; font-size:26px;
@@ -284,7 +325,6 @@
   }
   .confirm-icon.info{background:#eff6ff; color:var(--blue);}
 
-  /* Month Option List */
   .month-option{
     width:100%; display:flex; justify-content:space-between; align-items:center;
     padding:14px 16px; border-radius:14px; border:1.5px solid var(--border);
@@ -296,11 +336,7 @@
   }
   .month-option .check{font-size:15px; font-weight:900;}
 
-  /* Calendar Custom */
-  .cal-head{
-    display:flex; justify-content:space-between; align-items:center;
-    margin-bottom:14px;
-  }
+  .cal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
   .cal-nav{
     width:36px; height:36px; border-radius:10px; border:1.5px solid var(--border);
     background:#f8fafc; color:var(--text); font-weight:900; font-size:16px;
@@ -312,9 +348,7 @@
     font-size:11px; font-weight:700; color:var(--muted); text-align:center;
     margin-bottom:6px;
   }
-  .cal-grid{
-    display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
-  }
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
   .cal-day{
     aspect-ratio:1; border:none; border-radius:11px; background:none;
     font-size:13.5px; font-weight:700; color:var(--text); cursor:pointer;
@@ -326,7 +360,14 @@
   .cal-day.empty{pointer-events:none; visibility:hidden;}
   .cal-quick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
 
-  /* Toast */
+  .budget-cat-row{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .budget-cat-row label{
+    flex:0 0 95px; font-size:12px; font-weight:700; color:var(--muted); margin:0;
+  }
+  .budget-cat-row input{padding:10px 12px; font-size:13.5px; border-radius:11px;}
+
   .toast{
     position:fixed; bottom:96px; left:50%; transform:translateX(-50%) translateY(20px);
     background:#0f172a; color:#fff; padding:11px 18px; border-radius:999px;
@@ -349,7 +390,10 @@
         <span>👋 Hi, <span id="nickName">Jecfl</span>!</span>
         <button class="edit-nick" id="editNick" title="Ubah nama">✎</button>
       </div>
-      <div class="offline-badge">🔒 100% Offline</div>
+      <div class="top-right">
+        <button class="icon-pill" onclick="openSheet('sheetBackup')" title="Backup">💾</button>
+        <div class="offline-badge">🔒 Offline</div>
+      </div>
     </div>
 
     <div class="month-row">
@@ -364,8 +408,11 @@
       SALDO TERSISA <span id="posBadge" class="badge-pos">POSITIVE</span>
       <button class="eye-btn" id="toggleEye" title="Sembunyikan/tampilkan">👁</button>
     </div>
-    <div class="bal-main" id="mainBalance">Rp +0</div>
-    <div class="bal-sub" id="subBalance">Offline · Tersimpan lokal di perangkat</div>
+    <div class="bal-main" id="mainBalance" onclick="openBalanceSheet()" title="Ketuk untuk ubah saldo">
+      <span id="mainBalanceText">Rp +0</span>
+      <span class="bal-edit-ico">✎</span>
+    </div>
+    <div class="bal-sub" id="subBalance">Ketuk saldo untuk mengubah · Tersimpan lokal</div>
 
     <div class="hero-cards">
       <div class="hero-mini">
@@ -392,20 +439,20 @@
       <span>Stok Barang</span>
     </button>
     <button class="qa" onclick="switchTab('profit')">
-      <div class="qa-icon">📈</div>
-      <span>Keuntungan</span>
+      <div class="qa-icon">📊</div>
+      <span>Analisis</span>
+    </button>
+    <button class="qa" onclick="openBudgetSheet()">
+      <div class="qa-icon">🎯</div>
+      <span>Budget</span>
     </button>
     <button class="qa" onclick="openTxSheet()">
       <div class="qa-icon">📝</div>
-      <span>Catat Manual</span>
-    </button>
-    <button class="qa" onclick="openSheet('sheetBackup')">
-      <div class="qa-icon">📤</div>
-      <span>Backup</span>
+      <span>Catat</span>
     </button>
     <button class="qa" onclick="openAddStock()">
       <div class="qa-icon">➕</div>
-      <span>Tambah Barang</span>
+      <span>Barang</span>
     </button>
   </div>
 
@@ -413,15 +460,23 @@
   <div class="banner" id="recapBanner">
     <div class="banner-icon">📊</div>
     <div>
-      <p class="banner-title">Ringkasan Stok & Keuntungan</p>
-      <p class="banner-sub" id="bannerSub">Pantau modal, harga jual, dan profit barang Anda.</p>
-      <button class="banner-link" onclick="switchTab('profit')">Lihat Sekarang →</button>
+      <p class="banner-title">Analisis & Budget Siap! 🔥</p>
+      <p class="banner-sub" id="bannerSub">Pantau pengeluaran, budget, dan keuntungan Anda.</p>
+      <button class="banner-link" onclick="switchTab('profit')">Lihat Analisis →</button>
     </div>
     <button class="banner-close" onclick="document.getElementById('recapBanner').style.display='none'">✕</button>
   </div>
 
   <!-- VIEW: HOME -->
   <div id="view-home" class="view active">
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">Budget Bulanan</h3>
+        <button class="banner-link" onclick="openBudgetSheet()">Atur →</button>
+      </div>
+      <div id="homeBudgetBox"></div>
+    </div>
+
     <div class="section">
       <div class="sec-head">
         <h3 class="sec-title">Keuntungan & Stok</h3>
@@ -432,7 +487,7 @@
           <div class="p-label">Untung Terealisasi</div>
           <div class="p-val green" id="homeRealized">Rp 0</div>
         </div>
-        <div class="p-box">
+        <div class="p-box blue-box">
           <div class="p-label">Potensi Untung Stok</div>
           <div class="p-val blue" id="homePotential">Rp 0</div>
         </div>
@@ -470,18 +525,44 @@
     </div>
   </div>
 
-  <!-- VIEW: PROFIT -->
+  <!-- VIEW: ANALISIS / PROFIT -->
   <div id="view-profit" class="view">
     <div class="section">
       <div class="sec-head">
-        <h3 class="sec-title">📈 Laporan Keuntungan</h3>
+        <h3 class="sec-title">📈 Analisis Keuangan</h3>
+        <button class="banner-link" onclick="openBalanceSheet()">Ubah Saldo</button>
+      </div>
+      <div class="profit-grid" id="analysisSummaryGrid"></div>
+      <h4 style="font-size:13px;margin:14px 0 8px;color:#334155;">Wawasan Bulan Ini</h4>
+      <div class="insight-list" id="analysisInsights"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">📊 Pengeluaran per Kategori</h3>
+        <button class="banner-link" onclick="openBudgetSheet()">Atur Budget</button>
+      </div>
+      <div id="analysisCatBars"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">🎯 Budget Bulanan</h3>
+        <button class="banner-link" onclick="openBudgetSheet()">Atur →</button>
+      </div>
+      <div id="analysisBudget"></div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <h3 class="sec-title">💹 Keuntungan & Stok</h3>
       </div>
       <div class="profit-grid">
         <div class="p-box highlight">
           <div class="p-label">Untung Terealisasi (Terjual)</div>
           <div class="p-val green" id="profitRealized">Rp 0</div>
         </div>
-        <div class="p-box">
+        <div class="p-box blue-box">
           <div class="p-label">Potensi Untung (Sisa Stok)</div>
           <div class="p-val blue" id="profitPotential">Rp 0</div>
         </div>
@@ -521,7 +602,7 @@
   </button>
   <button class="fab" onclick="openSheet('sheetMenu')">+</button>
   <button class="nav-btn" data-tab="profit" onclick="switchTab('profit')">
-    <span class="nav-ico">📈</span><span>Untung</span>
+    <span class="nav-ico">📊</span><span>Analisis</span>
   </button>
   <button class="nav-btn" data-tab="tx" onclick="switchTab('tx')">
     <span class="nav-ico">🧾</span><span>Transaksi</span>
@@ -538,6 +619,52 @@
       <div class="counter" id="nickCounter">0/16</div>
     </div>
     <button type="button" class="btn-primary" id="saveNickBtn" style="margin-top:8px;">Save</button>
+  </div>
+</div>
+
+<!-- ================= SHEET: ATUR SALDO ================= -->
+<div class="overlay" id="sheetBalance">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Atur Saldo</h3>
+    <p class="sheet-sub" id="balanceMonthSub">Bulan ini</p>
+
+    <div class="seg-control" style="margin-bottom:14px;">
+      <button type="button" class="seg-btn active" id="segBalFinal">Saldo Akhir</button>
+      <button type="button" class="seg-btn" id="segBalBase">Saldo Awal</button>
+    </div>
+
+    <div class="field">
+      <label id="balInputLabel">Saldo Akhir / Tersisa (Rp)</label>
+      <input type="number" id="balInput" class="field-input" step="any" placeholder="0">
+      <div class="quick-add-row">
+        <button type="button" class="quick-add-btn" data-add="100000">+100rb</button>
+        <button type="button" class="quick-add-btn" data-add="500000">+500rb</button>
+        <button type="button" class="quick-add-btn" data-add="1000000">+1jt</button>
+        <button type="button" class="quick-add-btn" data-set="0">Reset 0</button>
+      </div>
+    </div>
+
+    <div class="preview-box" id="balancePreviewBox"></div>
+    <button type="button" class="btn-primary" id="saveBalanceBtn">Simpan Saldo</button>
+  </div>
+</div>
+
+<!-- ================= SHEET: BUDGET ================= -->
+<div class="overlay" id="sheetBudget">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Atur Budget Bulanan</h3>
+    <p class="sheet-sub">Kosongkan atau isi 0 jika tidak ingin memakai batas untuk kategori tersebut.</p>
+    <div class="field">
+      <label>Total Budget Bulanan (Rp)</label>
+      <input type="number" id="budgetTotalInput" class="field-input" min="0" step="any" placeholder="0">
+    </div>
+    <div class="field" style="margin-top:6px;">
+      <label>Budget per Kategori Pengeluaran (Rp)</label>
+      <div id="budgetCatInputs"></div>
+    </div>
+    <button type="button" class="btn-primary" id="saveBudgetBtn" style="margin-top:10px;">Simpan Budget</button>
   </div>
 </div>
 
@@ -558,13 +685,33 @@
     <div class="menu-choice">
       <button class="choice-btn" onclick="closeAllSheets(); openAddStock()">
         <span class="ci">📦</span>
-        <span class="ct">Tambah Stok Barang</span>
+        <span class="ct">Tambah Stok</span>
         <span class="cs">Nama, modal, harga jual & stok</span>
       </button>
       <button class="choice-btn" onclick="closeAllSheets(); openTxSheet()">
         <span class="ci">🧾</span>
         <span class="ct">Catat Transaksi</span>
         <span class="cs">Pemasukan / pengeluaran</span>
+      </button>
+      <button class="choice-btn" onclick="closeAllSheets(); openBalanceSheet()">
+        <span class="ci">💰</span>
+        <span class="ct">Atur Saldo</span>
+        <span class="cs">Ubah saldo langsung atau saldo awal</span>
+      </button>
+      <button class="choice-btn" onclick="closeAllSheets(); openBudgetSheet()">
+        <span class="ci">🎯</span>
+        <span class="ct">Atur Budget</span>
+        <span class="cs">Total & per kategori</span>
+      </button>
+      <button class="choice-btn" onclick="closeAllSheets(); openSheet('sheetBackup')">
+        <span class="ci">💾</span>
+        <span class="ct">Backup Data</span>
+        <span class="cs">Export / Import JSON</span>
+      </button>
+      <button class="choice-btn" onclick="closeAllSheets(); switchTab('profit')">
+        <span class="ci">📊</span>
+        <span class="ct">Analisis</span>
+        <span class="cs">Laporan & keuntungan</span>
       </button>
     </div>
   </div>
@@ -670,7 +817,7 @@
   </div>
 </div>
 
-<!-- ================= SHEET: KALENDER CUSTOM ================= -->
+<!-- ================= SHEET: KALENDER ================= -->
 <div class="overlay" id="sheetDate">
   <div class="sheet">
     <div class="sheet-handle"></div>
@@ -696,7 +843,7 @@
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h3 class="sheet-title">Backup & Restore</h3>
-    <p class="sheet-sub">File backup berisi seluruh transaksi dan stok barang, tersimpan lokal di perangkat Anda.</p>
+    <p class="sheet-sub">File backup berisi transaksi, stok, saldo, dan budget.</p>
     <div class="row2" style="margin-bottom:12px;">
       <button class="btn-secondary" id="exportBtn">⬇ Export JSON</button>
       <button class="btn-secondary" id="importBtn">⬆ Import File</button>
@@ -740,6 +887,9 @@
 const KEY_TX = 'aplikasi_keuangan_v1';
 const KEY_STOCK = 'aplikasi_keuangan_stock_v1';
 const KEY_NICK = 'aplikasi_keuangan_nick';
+const KEY_BALANCE = 'aplikasi_keuangan_balance_v1';
+const KEY_BUDGET = 'aplikasi_keuangan_budget_v1';
+
 const CATEGORIES = {
   income: ['Penjualan Barang','Gaji','Bonus','Investasi','Keuntungan','Lainnya'],
   expense: ['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Pendidikan','Lainnya']
@@ -753,6 +903,12 @@ let calendarYM = todayISO().slice(0,7);
 let transactions = loadJSON(KEY_TX, []);
 let items = loadJSON(KEY_STOCK, []);
 let nick = localStorage.getItem(KEY_NICK) || 'Jecfl';
+let balanceData = loadJSON(KEY_BALANCE, { monthBase: {} });
+if(!balanceData.monthBase) balanceData.monthBase = {};
+let budgetData = loadJSON(KEY_BUDGET, { total: 0, categories: {} });
+if(!budgetData.categories) budgetData.categories = {};
+
+let balMode = 'final'; // 'final' | 'base'
 
 function loadJSON(k, fallback){
   try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }catch(e){ return fallback; }
@@ -761,6 +917,8 @@ function saveAll(){
   localStorage.setItem(KEY_TX, JSON.stringify(transactions));
   localStorage.setItem(KEY_STOCK, JSON.stringify(items));
   localStorage.setItem(KEY_NICK, nick);
+  localStorage.setItem(KEY_BALANCE, JSON.stringify(balanceData));
+  localStorage.setItem(KEY_BUDGET, JSON.stringify(budgetData));
 }
 function rupiah(n){
   const val = Math.round(Number(n) || 0);
@@ -785,8 +943,16 @@ function formatDate(iso){
 function monthLabel(ym){
   return new Date(ym + '-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
 }
+function prevMonthYM(ym){
+  const [y,m] = ym.split('-').map(Number);
+  const d = new Date(y, m-2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
 function uid(){
   return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function getMonthBase(ym){
+  return Number(balanceData.monthBase[ym]) || 0;
 }
 
 /* TOAST */
@@ -865,7 +1031,133 @@ $('saveNickBtn').addEventListener('click', () => {
   showToast('Nama berhasil disimpan ✓');
 });
 
-/* MONTH PICKER CUSTOM */
+/* ====== ATUR SALDO ====== */
+function openBalanceSheet(){
+  $('balanceMonthSub').textContent = `Periode ${monthLabel(currentMonth)}`;
+  balMode = 'final';
+  $('segBalFinal').classList.add('active');
+  $('segBalBase').classList.remove('active');
+  $('balInputLabel').textContent = 'Saldo Akhir / Tersisa (Rp)';
+
+  const tx = getMonthTx(currentMonth);
+  const income = sumTx(tx, 'income');
+  const expense = sumTx(tx, 'expense');
+  const net = income - expense;
+  const currentFinal = getMonthBase(currentMonth) + net;
+
+  $('balInput').value = currentFinal;
+  updateBalancePreview();
+  openSheet('sheetBalance');
+}
+$('segBalFinal').addEventListener('click', () => {
+  balMode = 'final';
+  $('segBalFinal').classList.add('active');
+  $('segBalBase').classList.remove('active');
+  $('balInputLabel').textContent = 'Saldo Akhir / Tersisa (Rp)';
+  const tx = getMonthTx(currentMonth);
+  const net = sumTx(tx, 'income') - sumTx(tx, 'expense');
+  $('balInput').value = getMonthBase(currentMonth) + net;
+  updateBalancePreview();
+});
+$('segBalBase').addEventListener('click', () => {
+  balMode = 'base';
+  $('segBalBase').classList.add('active');
+  $('segBalFinal').classList.remove('active');
+  $('balInputLabel').textContent = 'Saldo Awal Bulan (Rp)';
+  $('balInput').value = getMonthBase(currentMonth);
+  updateBalancePreview();
+});
+$('balInput').addEventListener('input', updateBalancePreview);
+document.querySelectorAll('.quick-add-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = $('balInput');
+    if(btn.dataset.set !== undefined){
+      input.value = Number(btn.dataset.set);
+    } else {
+      const add = Number(btn.dataset.add) || 0;
+      input.value = (Number(input.value) || 0) + add;
+    }
+    updateBalancePreview();
+  });
+});
+
+function updateBalancePreview(){
+  const tx = getMonthTx(currentMonth);
+  const income = sumTx(tx, 'income');
+  const expense = sumTx(tx, 'expense');
+  const net = income - expense;
+  const val = Number($('balInput').value) || 0;
+
+  let base, finalBal;
+  if(balMode === 'final'){
+    finalBal = val;
+    base = val - net;
+  } else {
+    base = val;
+    finalBal = val + net;
+  }
+
+  $('balancePreviewBox').innerHTML = `
+    Saldo Awal: <b>${rupiah(base)}</b><br>
+    Pemasukan: <span class="green">+${rupiah(income)}</span><br>
+    Pengeluaran: <span class="red">-${rupiah(expense)}</span><br>
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:6px 0;">
+    Saldo Akhir: <b>${rupiahSigned(finalBal)}</b>
+  `;
+}
+
+$('saveBalanceBtn').addEventListener('click', () => {
+  const val = Number($('balInput').value);
+  if(!Number.isFinite(val)){ showToast('Masukkan angka saldo yang valid'); return; }
+
+  const tx = getMonthTx(currentMonth);
+  const net = sumTx(tx, 'income') - sumTx(tx, 'expense');
+
+  let base;
+  if(balMode === 'final'){
+    base = val - net;
+  } else {
+    base = val;
+  }
+
+  balanceData.monthBase[currentMonth] = Math.round(base);
+  saveAll();
+  closeAllSheets();
+  renderAll();
+  showToast('Saldo berhasil diperbarui ✓');
+});
+
+/* ====== BUDGET ====== */
+function openBudgetSheet(){
+  $('budgetTotalInput').value = Number(budgetData.total) || '';
+  const wrap = $('budgetCatInputs');
+  wrap.innerHTML = CATEGORIES.expense.map(cat => {
+    const val = budgetData.categories[cat];
+    return `
+      <div class="budget-cat-row">
+        <label>${escapeHtml(cat)}</label>
+        <input type="number" class="field-input budget-cat-input" data-cat="${escapeHtml(cat)}"
+               min="0" step="any" placeholder="0" value="${val ? val : ''}">
+      </div>
+    `;
+  }).join('');
+  openSheet('sheetBudget');
+}
+$('saveBudgetBtn').addEventListener('click', () => {
+  const total = Number($('budgetTotalInput').value) || 0;
+  const cats = {};
+  document.querySelectorAll('.budget-cat-input').forEach(inp => {
+    const v = Number(inp.value) || 0;
+    if(v > 0) cats[inp.dataset.cat] = v;
+  });
+  budgetData = { total, categories: cats };
+  saveAll();
+  closeAllSheets();
+  renderAll();
+  showToast('Budget berhasil disimpan ✓');
+});
+
+/* MONTH PICKER */
 function renderMonthFilter(){
   const prev = currentMonth;
   const months = [...new Set(transactions.map(t => t.date.slice(0,7)))].sort().reverse();
@@ -895,7 +1187,7 @@ $('monthOptions').addEventListener('click', e => {
   renderAll();
 });
 
-/* STOCK SHEET */
+/* STOCK */
 function openAddStock(){
   $('stockSheetTitle').textContent = 'Tambah Stok Barang';
   $('stockForm').reset();
@@ -964,7 +1256,7 @@ function deleteItem(id){
   });
 }
 
-/* SELL SHEET */
+/* SELL */
 function updateSellPreview(){
   const id = $('sellItemId').value;
   const it = items.find(x => x.id === id);
@@ -1033,7 +1325,7 @@ $('sellForm').addEventListener('submit', e => {
   showToast(`Terjual! +${rupiah(revenue)} · Untung +${rupiah(profit)}`);
 });
 
-/* MANUAL TX SHEET */
+/* MANUAL TX */
 function setTxType(type){
   $('txType').value = type;
   $('segExpense').classList.toggle('active', type === 'expense');
@@ -1085,12 +1377,12 @@ $('txDateBtn').addEventListener('click', () => {
   openSheet('sheetDate');
 });
 
-/* CALENDAR CUSTOM */
+/* CALENDAR */
 function renderCalendar(){
   const [y, m] = calendarYM.split('-').map(Number);
   $('calMonthLabel').textContent = monthLabel(calendarYM);
 
-  const firstDay = new Date(y, m - 1, 1).getDay(); // 0 = Minggu
+  const firstDay = new Date(y, m - 1, 1).getDay();
   const daysInMonth = new Date(y, m, 0).getDate();
   const today = todayISO();
 
@@ -1177,16 +1469,21 @@ function deleteTx(id){
   });
 }
 
-/* EYE */
 $('toggleEye').addEventListener('click', () => {
   hideBalance = !hideBalance;
   renderAll();
 });
 
 /* CALCULATIONS */
+function getMonthTx(ym){
+  return transactions.filter(t => t.date.startsWith(ym));
+}
+function sumTx(list, type){
+  return list.filter(t => t.type === type).reduce((s,t) => s + Number(t.amount), 0);
+}
 function getFilteredTx(){
-  return transactions
-    .filter(t => t.date.startsWith(currentMonth))
+  return getMonthTx(currentMonth)
+    .slice()
     .sort((a,b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
 }
 function getStockSummary(){
@@ -1221,25 +1518,28 @@ function renderAll(){
   renderHero();
   renderHome();
   renderStock();
-  renderProfit();
+  renderAnalysis();
   renderTx();
 }
 
 function renderHero(){
   const tx = getFilteredTx();
-  const income = tx.filter(t => t.type === 'income').reduce((s,t) => s + Number(t.amount), 0);
-  const expense = tx.filter(t => t.type === 'expense').reduce((s,t) => s + Number(t.amount), 0);
-  const balance = income - expense;
+  const income = sumTx(tx, 'income');
+  const expense = sumTx(tx, 'expense');
+  const net = income - expense;
+  const base = getMonthBase(currentMonth);
+  const balance = base + net;
 
-  $('mainBalance').textContent = formatMoneySigned(balance);
+  $('mainBalanceText').textContent = formatMoneySigned(balance);
   $('posBadge').textContent = balance >= 0 ? 'POSITIVE' : 'NEGATIVE';
   $('posBadge').className = balance >= 0 ? 'badge-pos' : 'badge-neg';
   $('heroExpense').textContent = formatMoney(expense);
   $('heroIncome').textContent = formatMoney(income);
-  $('subBalance').textContent = 'Offline · Tersimpan lokal di perangkat';
+  $('subBalance').textContent = 'Ketuk saldo untuk mengubah · Tersimpan lokal';
 }
 
 function renderHome(){
+  renderHomeBudget();
   const stockSum = getStockSummary();
   const realized = getRealizedProfit();
   $('homeRealized').textContent = formatMoney(realized.total);
@@ -1261,6 +1561,60 @@ function renderHome(){
 
   $('bannerSub').textContent =
     `${items.length} barang · Modal ${formatMoney(stockSum.totalCost)} · Potensi untung ${formatMoney(stockSum.totalPotential)}`;
+}
+
+function renderHomeBudget(){
+  const box = $('homeBudgetBox');
+  const totalLimit = Number(budgetData.total) || 0;
+  const tx = getMonthTx(currentMonth);
+  const expenseTx = tx.filter(t => t.type === 'expense');
+  const totalSpent = expenseTx.reduce((s,t) => s + Number(t.amount), 0);
+
+  if(totalLimit <= 0 && Object.keys(budgetData.categories || {}).length === 0){
+    box.innerHTML = `<p class="empty">Belum ada budget. Tekan "Atur" untuk menetapkan batas pengeluaran bulan ini.</p>`;
+    return;
+  }
+
+  let html = '';
+  if(totalLimit > 0){
+    const pct = Math.min(100, (totalSpent / totalLimit) * 100);
+    const sisa = totalLimit - totalSpent;
+    const cls = totalSpent > totalLimit ? 'red' : (pct >= 70 ? 'amber' : 'green');
+    html += `
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Total Pengeluaran</span>
+          <b>${formatMoney(totalSpent)} / ${formatMoney(totalLimit)}</b>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+        <div class="bar-sub" style="margin-top:4px;">
+          ${sisa >= 0 ? `Sisa budget: <b>${formatMoney(sisa)}</b>` : `Melebihi budget: <b style="color:var(--red)">${formatMoney(Math.abs(sisa))}</b>`}
+        </div>
+      </div>
+    `;
+  }
+
+  const catBudgets = budgetData.categories || {};
+  const cats = Object.keys(catBudgets);
+  if(cats.length){
+    cats.slice(0,3).forEach(cat => {
+      const limit = catBudgets[cat];
+      const spent = expenseTx.filter(t => t.category === cat).reduce((s,t) => s + Number(t.amount), 0);
+      const pct = Math.min(100, (spent / limit) * 100);
+      const cls = spent > limit ? 'red' : (pct >= 70 ? 'amber' : 'green');
+      html += `
+        <div class="bar-row">
+          <div class="bar-top">
+            <span>${escapeHtml(cat)}</span>
+            <b>${formatMoney(spent)} / ${formatMoney(limit)}</b>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+  }
+
+  box.innerHTML = html || '<p class="empty">Belum ada budget.</p>';
 }
 
 function stockCardHtml(it, compact){
@@ -1304,10 +1658,122 @@ function renderStock(){
     : '<p class="empty">Belum ada barang. Klik "+ Tambah" untuk memasukkan stok & harga.</p>';
 }
 
-function renderProfit(){
+function renderAnalysis(){
+  const tx = getFilteredTx();
+  const income = sumTx(tx, 'income');
+  const expense = sumTx(tx, 'expense');
+  const net = income - expense;
+  const base = getMonthBase(currentMonth);
+  const finalBal = base + net;
+
+  // Ringkasan grid
+  const savingsRate = income > 0 ? ((net / income) * 100) : 0;
+  const [yy, mm] = currentMonth.split('-').map(Number);
+  const daysInMonth = new Date(yy, mm, 0).getDate();
+  const now = new Date();
+  const isCurrentMonth = currentMonth === `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const daysElapsed = isCurrentMonth ? now.getDate() : daysInMonth;
+  const avgDaily = daysElapsed > 0 ? expense / daysElapsed : 0;
+  const projection = avgDaily * daysInMonth;
+
+  $('analysisSummaryGrid').innerHTML = `
+    <div class="p-box ${finalBal >= 0 ? 'highlight' : ''}">
+      <div class="p-label">Saldo Akhir</div>
+      <div class="p-val ${finalBal >= 0 ? 'green' : 'red'}">${formatMoneySigned(finalBal)}</div>
+    </div>
+    <div class="p-box ${income > 0 ? 'blue-box' : ''}">
+      <div class="p-label">Rasio Tabungan</div>
+      <div class="p-val blue">${income > 0 ? savingsRate.toFixed(1) + '%' : '—'}</div>
+    </div>
+    <div class="p-box">
+      <div class="p-label">Rata-rata Harian</div>
+      <div class="p-val">${formatMoney(avgDaily)}</div>
+    </div>
+    <div class="p-box">
+      <div class="p-label">Estimasi Akhir Bulan</div>
+      <div class="p-val">${formatMoney(projection)}</div>
+    </div>
+  `;
+
+  // Perbandingan bulan lalu
+  const prevYM = prevMonthYM(currentMonth);
+  const prevTx = getMonthTx(prevYM);
+  const prevIncome = sumTx(prevTx, 'income');
+  const prevExpense = sumTx(prevTx, 'expense');
+
+  let expCompare = 'Belum ada data bulan lalu';
+  if(prevExpense > 0){
+    const diff = ((expense - prevExpense) / prevExpense) * 100;
+    if(Math.abs(diff) < 0.05){
+      expCompare = 'Sama dengan bulan lalu';
+    } else if(diff > 0){
+      expCompare = `Naik ${diff.toFixed(1)}% dari bulan lalu`;
+    } else {
+      expCompare = `Turun ${Math.abs(diff).toFixed(1)}% dari bulan lalu`;
+    }
+  } else if(expense > 0){
+    expCompare = 'Bulan lalu belum ada pengeluaran';
+  }
+
+  // Kategori terbesar
+  const byCat = {};
+  tx.filter(t => t.type === 'expense').forEach(t => {
+    byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount);
+  });
+  const catEntries = Object.entries(byCat).sort((a,b) => b[1] - a[1]);
+  const topCat = catEntries[0];
+  const topCatText = topCat
+    ? `${topCat[0]} (${expense > 0 ? ((topCat[1]/expense)*100).toFixed(1) : 0}%)`
+    : 'Belum ada';
+
+  // Top 3 pengeluaran
+  const topExpenses = tx
+    .filter(t => t.type === 'expense')
+    .sort((a,b) => Number(b.amount) - Number(a.amount))
+    .slice(0,3);
+
+  $('analysisInsights').innerHTML = `
+    <div class="insight-item"><span class="lbl">Saldo Awal Bulan</span><span class="val">${formatMoney(base)}</span></div>
+    <div class="insight-item"><span class="lbl">Total Pemasukan</span><span class="val" style="color:var(--green)">+${formatMoney(income)}</span></div>
+    <div class="insight-item"><span class="lbl">Total Pengeluaran</span><span class="val" style="color:var(--red)">-${formatMoney(expense)}</span></div>
+    <div class="insight-item"><span class="lbl">Dibanding Bulan Lalu</span><span class="val">${expCompare}</span></div>
+    <div class="insight-item"><span class="lbl">Kategori Terbesar</span><span class="val">${escapeHtml(topCatText)}</span></div>
+  ` + (topExpenses.length ? `
+    <div style="margin-top:8px;font-size:12px;font-weight:800;color:#334155;">Top 3 Pengeluaran Terbesar</div>
+    ${topExpenses.map(t => `
+      <div class="insight-item">
+        <span class="lbl">${escapeHtml(t.category)}${t.note ? ' · ' + escapeHtml(t.note) : ''}</span>
+        <span class="val" style="color:var(--red)">-${formatMoney(t.amount)}</span>
+      </div>
+    `).join('')}
+  ` : '');
+
+  // Bar chart per kategori
+  if(!catEntries.length){
+    $('analysisCatBars').innerHTML = '<p class="empty">Belum ada pengeluaran di bulan ini</p>';
+  } else {
+    const max = catEntries[0][1];
+    $('analysisCatBars').innerHTML = catEntries.map(([c, v]) => {
+      const pct = max > 0 ? (v / max) * 100 : 0;
+      const share = expense > 0 ? ((v / expense) * 100).toFixed(1) : 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-top">
+            <span><b>${escapeHtml(c)}</b> · ${share}%</span>
+            <b>${formatMoney(v)}</b>
+          </div>
+          <div class="bar-track"><div class="bar-fill blue" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Budget section in analysis
+  renderAnalysisBudget(expenseTx = tx.filter(t => t.type === 'expense'));
+
+  // Profit & stock section
   const s = getStockSummary();
   const realized = getRealizedProfit();
-
   $('profitRealized').textContent = formatMoney(realized.total);
   $('profitPotential').textContent = formatMoney(s.totalPotential);
   $('profitStockCost').textContent = formatMoney(s.totalCost);
@@ -1324,6 +1790,60 @@ function renderProfit(){
         </div>
       `).join('')
     : '<p class="empty">Belum ada keuntungan terealisasi. Jual barang dari tab Stok.</p>';
+}
+
+function renderAnalysisBudget(expenseTx){
+  const box = $('analysisBudget');
+  const totalLimit = Number(budgetData.total) || 0;
+  const totalSpent = expenseTx.reduce((s,t) => s + Number(t.amount), 0);
+  const catBudgets = budgetData.categories || {};
+  const cats = Object.keys(catBudgets);
+
+  if(totalLimit <= 0 && !cats.length){
+    box.innerHTML = '<p class="empty">Belum ada budget. Tekan "Atur" untuk menetapkan batas pengeluaran.</p>';
+    return;
+  }
+
+  let html = '';
+  if(totalLimit > 0){
+    const pct = Math.min(100, (totalSpent / totalLimit) * 100);
+    const sisa = totalLimit - totalSpent;
+    const cls = totalSpent > totalLimit ? 'red' : (pct >= 70 ? 'amber' : 'green');
+    html += `
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Total Bulanan</span>
+          <b>${formatMoney(totalSpent)} / ${formatMoney(totalLimit)}</b>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+        <div class="bar-sub" style="margin-top:4px;">
+          ${sisa >= 0 ? `Sisa: <b>${formatMoney(sisa)}</b>` : `Melebihi: <b style="color:var(--red)">${formatMoney(Math.abs(sisa))}</b>`}
+        </div>
+      </div>
+    `;
+  }
+
+  cats.forEach(cat => {
+    const limit = catBudgets[cat];
+    const spent = expenseTx.filter(t => t.category === cat).reduce((s,t) => s + Number(t.amount), 0);
+    const pct = Math.min(100, (spent / limit) * 100);
+    const sisa = limit - spent;
+    const cls = spent > limit ? 'red' : (pct >= 70 ? 'amber' : 'green');
+    html += `
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>${escapeHtml(cat)}</span>
+          <b>${formatMoney(spent)} / ${formatMoney(limit)}</b>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+        <div class="bar-sub" style="margin-top:4px;">
+          ${sisa >= 0 ? `Sisa: <b>${formatMoney(sisa)}</b>` : `Melebihi: <b style="color:var(--red)">${formatMoney(Math.abs(sisa))}</b>`}
+        </div>
+      </div>
+    `;
+  });
+
+  box.innerHTML = html;
 }
 
 function txItemHtml(t){
@@ -1359,10 +1879,12 @@ function renderTx(){
 /* BACKUP / IMPORT */
 $('exportBtn').addEventListener('click', () => {
   const payload = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     transactions,
-    items
+    items,
+    balanceData,
+    budgetData
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
@@ -1384,13 +1906,17 @@ $('pasteJsonBtn').addEventListener('click', () => {
 function processImportText(text){
   try{
     const parsed = JSON.parse(text);
-    let txArr, itemArr;
+    let txArr, itemArr, balObj, budObj;
     if(Array.isArray(parsed)){
       txArr = parsed;
       itemArr = items;
+      balObj = balanceData;
+      budObj = budgetData;
     } else {
       txArr = Array.isArray(parsed.transactions) ? parsed.transactions : [];
       itemArr = Array.isArray(parsed.items) ? parsed.items : [];
+      balObj = parsed.balanceData || balanceData;
+      budObj = parsed.budgetData || budgetData;
     }
 
     const validTx = txArr.every(t =>
@@ -1427,6 +1953,16 @@ function processImportText(text){
         sell: it.sell,
         stock: it.stock
       }));
+
+      if(balObj && typeof balObj === 'object' && balObj.monthBase){
+        balanceData = { monthBase: balObj.monthBase || {} };
+      }
+      if(budObj && typeof budObj === 'object'){
+        budgetData = {
+          total: Number(budObj.total) || 0,
+          categories: budObj.categories || {}
+        };
+      }
 
       saveAll();
       renderMonthFilter();
@@ -1470,9 +2006,11 @@ $('doPasteImportBtn').addEventListener('click', () => {
 
 $('clearAll').addEventListener('click', () => {
   if(!transactions.length && !items.length) return;
-  askConfirm('Hapus Semua Data', 'Semua transaksi dan stok barang akan dihapus permanen dari perangkat ini.', 'Hapus Semua', () => {
+  askConfirm('Hapus Semua Data', 'Semua transaksi, stok, saldo, dan budget akan dihapus permanen dari perangkat ini.', 'Hapus Semua', () => {
     transactions = [];
     items = [];
+    balanceData = { monthBase: {} };
+    budgetData = { total: 0, categories: {} };
     saveAll();
     renderMonthFilter();
     renderAll();
